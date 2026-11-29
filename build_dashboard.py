@@ -978,6 +978,63 @@ def build_latest_json(histdir, docsdir):
         except Exception as ex:                     # pragma: no cover
             print(f"latest.json: sign model skipped for {sym} ({ex})")
 
+    # Live positioning from intraday_state.csv. The symbol blocks above are the
+    # SETTLED read (daily_metrics.csv, prior session's OI, built ~07:00 ET), and
+    # until this block existed they were the only thing in the feed: the
+    # intraday job rebuilt latest.json every 15 min but never put intraday data
+    # in it. Every consumer reading spot/flip/regime therefore got the prior
+    # session's close all day -- on 2026-11-27 the feed said QQQ 633.93,
+    # flip 647.71, NEGATIVE while the 14:21 ET capture had 650.05, 648.63,
+    # POSITIVE. The dashboard page already showed both (intraday_block); the
+    # agent feed did not. Additive: settled fields are unchanged.
+    try:
+        live_rows = latest_intraday(histdir)
+    except Exception as ex:                         # pragma: no cover
+        live_rows = {}
+        print(f"latest.json: live block skipped ({ex})")
+    _live_ts = []
+    for sym, r in (live_rows or {}).items():
+        sym = str(sym)
+        if not isinstance(output.get(sym), dict):
+            continue
+        try:
+            cap = pd.to_datetime(r["capture_ts"], utc=True)
+            settled_ts = _data_ts.get(
+                latest.index[latest["symbol"] == sym][0]) if (latest["symbol"] == sym).any() else None
+            # A capture older than the settled build adds nothing and would
+            # read as newer than it is; leave it out.
+            if settled_ts is not None and pd.notna(settled_ts) and cap <= settled_ts:
+                continue
+
+            def _f(key):
+                v = r.get(key)
+                try:
+                    v = float(v)
+                except (TypeError, ValueError):
+                    return None
+                return v if np.isfinite(v) else None
+
+            output[sym]["live"] = {
+                "capture_ts": cap.isoformat(),
+                "feed_ts": str(r.get("feed_ts")),
+                "spot": _f("spot"),
+                "flip": _f("flip"),
+                "call_wall": _f("call_wall"),
+                "put_wall": _f("put_wall"),
+                "regime": str(r.get("regime")),
+                "net_gex_window": _f("net_gex_window"),
+                "flip_pct_vs_spot": _f("flip_pct_vs_spot"),
+                "atm_iv_30": _f("atm_iv_30"),
+                "rr25": _f("rr25"),
+                "skew_state": None if pd.isna(r.get("skew_state")) else str(r.get("skew_state")),
+            }
+            _live_ts.append(cap)
+        except Exception as ex:                     # pragma: no cover
+            print(f"latest.json: live block skipped for {sym} ({ex})")
+    # Newest intraday capture in the file; null when no live block was added
+    # (overnight, weekends, or the intraday job is down -- compare its age).
+    output["live_utc"] = max(_live_ts).isoformat() if _live_ts else None
+
     # Graded support / resistance inside +/-1 sigma (support_resistance.py) --
     # the same levels the GEX Monitor cards show, published for the app and
     # the agents. Same containment: a failure costs only this block.
