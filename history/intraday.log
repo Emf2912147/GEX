@@ -57563,3 +57563,34 @@ requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: https://cdn-
 2026-11-30T19:41:44+00:00  appended 9 state row(s)
 2026-11-30T19:41:48+00:00  VIX: 22.03 (-7.5% 1d, +13.4% 20d)  VIX9D: 22.67  term backwardation(short-rich)  VX 21.43/21.82 contango (basis -0.60) [tastytrade] -> vix_state.csv
 2026-11-30T19:41:48+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
+2026-11-30T19:51:56+00:00  --- intraday capture  symbols=SPX SPY QQQ IWM XLK SMH XLF GLD TLT
+2026-11-30T19:51:56+00:00  SPX: greek fill gamma 37.5% / iv 100.0%
+2026-11-30T19:51:56+00:00  SPX: 11,814 contracts -> SPX__790000.parquet
+2026-11-30T19:51:56+00:00  SPX: spot 7,347.29  netGEX(win) 3.70Bn  flip 7336.134  walls 7600.0/7000.0  positive  RR25 -0.05023 (STEEP)  P/C 0.997
+2026-11-30T19:51:56+00:00  SPY: greek fill gamma 50.3% / iv 100.0%
+2026-11-30T19:51:56+00:00  SPY: 3,756 contracts -> SPY__790000.parquet
+2026-11-30T19:51:56+00:00  SPY: spot 733.13  netGEX(win) 1.65Bn  flip 729.5986  walls 750.0/700.0  positive  RR25 -0.04937 (STEEP)  P/C 0.8947
+2026-11-30T19:51:56+00:00  QQQ: greek fill gamma 50.0% / iv 100.0%
+2026-11-30T19:51:56+00:00  QQQ: 3,694 contracts -> QQQ__790000.parquet
+2026-11-30T19:51:56+00:00  QQQ: spot 658.93  netGEX(win) 1.41Bn  flip 652.8733  walls 670.0/640.0  positive  RR25 -0.05383 (STEEP)  P/C 1.045
+2026-11-30T19:51:56+00:00  IWM: greek fill gamma 65.6% / iv 100.0%
+2026-11-30T19:51:56+00:00  IWM: 1,868 contracts -> IWM__790000.parquet
+2026-11-30T19:51:56+00:00  IWM: spot 273.64  netGEX(win) -1.00Bn  flip 283.5638  walls 285.0/260.0  negative  RR25 -0.03782 (STEEP)  P/C 1.2801
+2026-11-30T19:51:56+00:00  XLK: greek fill gamma 80.4% / iv 100.0%
+2026-11-30T19:51:56+00:00  XLK: 582 contracts -> XLK__790000.parquet
+2026-11-30T19:51:56+00:00  XLK: spot 162.35  netGEX(win) -0.02Bn  flip 168.4636  walls 172.5/150.0  negative  RR25 -0.05477 (STEEP)  P/C 1.8079
+2026-11-30T19:51:56+00:00  SMH: greek fill gamma 64.3% / iv 100.0%
+2026-11-30T19:51:56+00:00  SMH: 1,034 contracts -> SMH__790000.parquet
+2026-11-30T19:51:56+00:00  SMH: spot 450.98  netGEX(win) -0.00Bn  flip 448.2934  walls 465.0/420.0  negative  RR25 -0.07205 (STEEP)  P/C 1.4209
+2026-11-30T19:51:57+00:00  XLF: greek fill gamma 94.9% / iv 100.0%
+2026-11-30T19:51:57+00:00  XLF: 630 contracts -> XLF__790000.parquet
+2026-11-30T19:51:57+00:00  XLF: spot 57.04  netGEX(win) -0.09Bn  flip 58.7505  walls 59.0/54.0  negative  RR25 -0.02091 (STEEP)  P/C 3.6143
+2026-11-30T19:51:57+00:00  GLD: greek fill gamma 64.3% / iv 100.0%
+2026-11-30T19:51:57+00:00  GLD: 2,250 contracts -> GLD__790000.parquet
+2026-11-30T19:51:57+00:00  GLD: spot 332.76  netGEX(win) 0.06Bn  flip 329.3254  walls 335.0/320.0  positive  RR25 -0.01364 (FLAT)  P/C 0.8426
+2026-11-30T19:51:57+00:00  TLT: greek fill gamma 83.2% / iv 100.0%
+2026-11-30T19:51:57+00:00  TLT: 724 contracts -> TLT__790000.parquet
+2026-11-30T19:51:57+00:00  TLT: spot 81.60  netGEX(win) 0.64Bn  flip 79.4868  walls 82.0/80.5  positive  RR25 0.02146 (FLAT)  P/C 0.3615
+2026-11-30T19:51:57+00:00  appended 9 state row(s)
+2026-11-30T19:52:01+00:00  VIX: 22.07 (-7.3% 1d, +13.6% 20d)  VIX9D: 22.74  term backwardation(short-rich)  VX 21.43/21.77 contango (basis -0.65) [tastytrade] -> vix_state.csv
+2026-11-30T19:52:01+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
