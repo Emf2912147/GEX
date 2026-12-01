@@ -1,6 +1,6 @@
 {
   "generated_utc": "2026-11-30T12:00:34.131043+00:00",
-  "published_utc": "2026-12-01T20:37:30.595573+00:00",
+  "published_utc": "2026-12-01T20:56:31.433394+00:00",
   "SPX": {
     "spot": 7278.03,
     "flip": 7358.2863,
@@ -935,17 +935,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 7411.25,
-      "flip": 7404.5969,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 7408.7,
+      "flip": 7403.9672,
       "call_wall": 7600.0,
-      "put_wall": 7250.0,
+      "put_wall": 7300.0,
       "regime": "positive",
-      "net_gex_window": 964896048.82,
-      "flip_pct_vs_spot": -0.000898,
-      "atm_iv_30": 0.14136,
-      "rr25": -0.03585,
+      "net_gex_window": 4825253704.14,
+      "flip_pct_vs_spot": -0.000639,
+      "atm_iv_30": 0.154383,
+      "rr25": -0.052832,
       "skew_state": "STEEP"
     },
     "levels": {
@@ -1621,17 +1621,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 739.55,
-      "flip": 734.982,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 739.38,
+      "flip": 734.9114,
       "call_wall": 775.0,
       "put_wall": 730.0,
       "regime": "positive",
-      "net_gex_window": 2131607140.53,
-      "flip_pct_vs_spot": -0.006177,
-      "atm_iv_30": 0.16848,
-      "rr25": -0.03591,
+      "net_gex_window": 2057803109.78,
+      "flip_pct_vs_spot": -0.006044,
+      "atm_iv_30": 0.14173,
+      "rr25": -0.03587,
       "skew_state": "STEEP"
     },
     "levels": {
@@ -2380,17 +2380,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 670.61,
-      "flip": 662.5808,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 670.32,
+      "flip": 662.5516,
       "call_wall": 680.0,
       "put_wall": 640.0,
       "regime": "positive",
-      "net_gex_window": 1555935346.78,
-      "flip_pct_vs_spot": -0.011973,
-      "atm_iv_30": 0.2215,
-      "rr25": -0.0444,
+      "net_gex_window": 1513490268.47,
+      "flip_pct_vs_spot": -0.011589,
+      "atm_iv_30": 0.22511,
+      "rr25": -0.04546,
       "skew_state": "STEEP"
     },
     "levels": {
@@ -2853,17 +2853,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 275.71,
-      "flip": 281.1415,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 275.74,
+      "flip": 281.2039,
       "call_wall": 285.0,
       "put_wall": 260.0,
       "regime": "negative",
-      "net_gex_window": -919546141.5,
-      "flip_pct_vs_spot": 0.0197,
-      "atm_iv_30": 0.197,
-      "rr25": -0.02774,
+      "net_gex_window": -915560368.11,
+      "flip_pct_vs_spot": 0.019815,
+      "atm_iv_30": 0.19785,
+      "rr25": -0.02934,
       "skew_state": "STEEP"
     },
     "levels": {
@@ -3221,17 +3221,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 165.92,
-      "flip": 167.7671,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 165.71,
+      "flip": 167.8601,
       "call_wall": 172.5,
       "put_wall": 165.0,
       "regime": "negative",
-      "net_gex_window": -6022644.52,
-      "flip_pct_vs_spot": 0.011132,
-      "atm_iv_30": 0.32349,
-      "rr25": -0.03886,
+      "net_gex_window": -7358019.27,
+      "flip_pct_vs_spot": 0.012975,
+      "atm_iv_30": 0.32398,
+      "rr25": -0.0377,
       "skew_state": "STEEP"
     },
     "levels": {
@@ -3634,17 +3634,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 468.97,
-      "flip": 466.0321,
-      "call_wall": 477.5,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 467.44,
+      "flip": 465.5447,
+      "call_wall": 470.0,
       "put_wall": 450.0,
       "regime": "positive",
-      "net_gex_window": 40253651.73,
-      "flip_pct_vs_spot": -0.006265,
-      "atm_iv_30": 0.46676,
-      "rr25": -0.05339,
+      "net_gex_window": 40916557.26,
+      "flip_pct_vs_spot": -0.004055,
+      "atm_iv_30": 0.44304,
+      "rr25": -0.05658,
       "skew_state": "STEEP"
     },
     "levels": {
@@ -3998,17 +3998,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 56.84,
-      "flip": 58.4777,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 56.8,
+      "flip": 58.4677,
       "call_wall": 59.0,
       "put_wall": 54.0,
       "regime": "negative",
-      "net_gex_window": -105118714.14,
-      "flip_pct_vs_spot": 0.028813,
-      "atm_iv_30": 0.17529,
-      "rr25": -0.0152,
+      "net_gex_window": -104010535.2,
+      "flip_pct_vs_spot": 0.02936,
+      "atm_iv_30": 0.17758,
+      "rr25": -0.01479,
       "skew_state": "FLAT"
     },
     "levels": {
@@ -4468,17 +4468,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
-      "spot": 331.49,
-      "flip": 332.0311,
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
+      "spot": 331.4,
+      "flip": 332.0315,
       "call_wall": 338.0,
       "put_wall": 320.0,
       "regime": "negative",
-      "net_gex_window": -72841089.74,
-      "flip_pct_vs_spot": 0.001632,
-      "atm_iv_30": 0.25084,
-      "rr25": -0.01445,
+      "net_gex_window": -70949547.03,
+      "flip_pct_vs_spot": 0.001906,
+      "atm_iv_30": 0.24798,
+      "rr25": -0.01175,
       "skew_state": "FLAT"
     },
     "levels": {
@@ -4857,17 +4857,17 @@
       "info_only": true
     },
     "live": {
-      "capture_ts": "2026-12-01T20:37:19+00:00",
-      "feed_ts": "2026-12-01T20:36:31.528350+00:00",
+      "capture_ts": "2026-12-01T20:56:17+00:00",
+      "feed_ts": "2026-12-01T20:51:02.854914+00:00",
       "spot": 79.94,
-      "flip": 79.583,
+      "flip": 79.5679,
       "call_wall": 82.0,
       "put_wall": 78.0,
       "regime": "negative",
-      "net_gex_window": -5254950.3,
-      "flip_pct_vs_spot": -0.004466,
-      "atm_iv_30": 0.13142,
-      "rr25": 0.02184,
+      "net_gex_window": -9236727.71,
+      "flip_pct_vs_spot": -0.004654,
+      "atm_iv_30": 0.13192,
+      "rr25": 0.0218,
       "skew_state": "FLAT"
     },
     "levels": {
@@ -4903,7 +4903,7 @@
       ]
     }
   },
-  "live_utc": "2026-12-01T20:37:19+00:00",
+  "live_utc": "2026-12-01T20:56:17+00:00",
   "market": {
     "flow_intensity": {
       "score": 48.9,
@@ -4917,23 +4917,23 @@
       ]
     },
     "vix": {
-      "asof": "2026-12-01T20:37:16",
-      "vix": 19.28,
-      "vix9d": 19.42,
-      "term_spread_9d_vs_30d": 0.14,
+      "asof": "2026-12-01T20:56:16",
+      "vix": 19.34,
+      "vix9d": 19.61,
+      "term_spread_9d_vs_30d": 0.27,
       "term_state": "backwardation(short-rich)",
-      "vix_chg_1d_pct": -0.12204,
-      "vix_20d_change_pct": -0.088416,
+      "vix_chg_1d_pct": -0.119308,
+      "vix_20d_change_pct": -0.085579,
       "source": "tastytrade",
-      "vix3m": 20.77,
-      "vvix": 90.09,
+      "vix3m": 20.82,
+      "vvix": 90.08,
       "vx1": 19.625,
       "vx1_expiry": "2026-12-16",
       "vx2": 20.325,
       "vx2_expiry": "2027-01-20",
       "vx_slope_1_2": 0.7,
       "vx_term_state": "contango",
-      "vx1_basis": 0.345
+      "vx1_basis": 0.285
     },
     "long_vol": {
       "tenors": {
@@ -4948,12 +4948,12 @@
         },
         "vix6m": {
           "level": 23.96,
-          "pct_1y": 85.3,
-          "pct_5y": 70.0,
+          "pct_1y": 85.7,
+          "pct_5y": 70.1,
           "state": "RICH",
           "tenor_days": 184,
           "ratio_to_vix": 1.091,
-          "ratio_pct_1y": 15.1
+          "ratio_pct_1y": 15.9
         },
         "vix1y": {
           "level": 24.19,
@@ -4967,7 +4967,7 @@
       },
       "window_sessions": 252,
       "asof": "2026-11-30",
-      "fetched_utc": "2026-12-01T14:42:16.318054+00:00",
+      "fetched_utc": "2026-12-01T20:56:39.652506+00:00",
       "stale": false,
       "source": "index_history daily closes, tastytrade first (read fresh, not stored)"
     },
@@ -5231,7 +5231,7 @@
         }
       ],
       "note": "information only -- not a gate until back-tested",
-      "fetched_utc": "2026-12-01T14:41:43.444479+00:00",
+      "fetched_utc": "2026-12-01T20:56:23.429565+00:00",
       "stale": false,
       "source": "index_history daily closes, tastytrade first (read fresh, not stored)"
     }
