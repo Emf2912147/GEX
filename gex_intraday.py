@@ -1173,12 +1173,47 @@ def chain_payload_from_pull(path, symbol):
     return _sd.to_chain_payload(block, doc.get("fetched_utc") or "unknown")
 
 
+def refine_gamma(df, spot, symbol, logpath):
+    """Recompute gamma from IV when the feed's gamma is degraded (2026-12-03).
+
+    Schwab rounds gamma to 3 decimals and marks missing Greeks with -999. On
+    the 12-01 book every ETF gamma sat on the 0.001 grid and ~45% read exactly
+    0, which distorted net GEX, regime and walls (QQQ -0.07Bn vs +0.99Bn from
+    IV). gx.bs_gamma is the model the flip already uses, so walls, net GEX and
+    flip now share one gamma. A full-precision feed (tastytrade) is left as is.
+    """
+    if df.empty or "T" not in df.columns:
+        return df
+    neg = df["gamma"].astype(float) < 0
+    if neg.any():
+        df = df.copy()
+        df.loc[neg, "gamma"] = 0.0
+        log(logpath, f"{symbol}: {int(neg.sum()):,} sentinel/negative gamma value(s) zeroed")
+    before = df["gamma"].astype(float)
+    nz = before[before != 0]
+    on_grid = float(((nz * 1000 - (nz * 1000).round()).abs() < 1e-9).mean()) if len(nz) else 1.0
+    zero_share = float((before == 0).mean())
+    if on_grid < 0.90 and zero_share < 0.25:
+        return df
+    ok = (df["iv"] > 0) & (df["T"] > 0)
+    if not ok.any():
+        return df
+    g = gx.bs_gamma(spot, df["strike"].values, df["T"].values, df["iv"].values)
+    df = df.copy()
+    df.loc[ok, "gamma"] = g[ok.values]
+    log(logpath, f"{symbol}: gamma recomputed from IV on {int(ok.sum()):,}/{len(df):,} "
+                 f"(feed zero {zero_share:.0%} -> {float((df['gamma'] == 0).mean()):.0%})")
+    return df
+
+
 def capture_symbol(symbol, args, logpath, now):
     # Fetch and validate first. A chain with no Greeks in it never reaches the
     # dedupe, the metrics, or the disk -- see fetch_valid_chain().
     df, spot, feed_ts, g_fill, iv_fill = fetch_valid_chain(
         symbol, args, logpath, now)
     log(logpath, f"{symbol}: greek fill gamma {g_fill:.1%} / iv {iv_fill:.1%}")
+    # Integrity was judged on the feed's own Greeks above; only now refine.
+    df = refine_gamma(df, spot, symbol, logpath)
 
     state_path = os.path.join(args.outdir, "intraday_state.csv")
     prev = last_snapshot(state_path, symbol)

@@ -81,3 +81,7 @@ _backup/
 # robinhood_*.bat and schwab_*.bat do not match these names.
 Save Tokens*
 Renew *.bat
+
+# beyond-30-DTE open interest from tastytrade, local only (2026-12-03)
+history/long_oi_local/
+tastytrade_long_oi_log.txt

@@ -40,6 +40,9 @@ KNOWN_GAPS = {
 KNOWN_DAILY_GAPS = {
     "2026-11-19",   # its daily capture ran 2026-11-20 06:53 ET, after Cboe's
                     # 403 began; no source serves a past session's settled OI
+    "2026-11-30",   # 2026-12-01 07:00 capture: the PC had no DNS after a power
+                    # outage, Schwab and tastytrade both unreachable, run aborted
+                    # (schwab_capture_log.txt). Retry-on-failure added 2026-12-03.
 }
 
 # Daily rows moved to history/quarantine/daily_metrics_degraded.csv (kept, not
