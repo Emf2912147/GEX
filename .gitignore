@@ -98,3 +98,15 @@ _to_delete/
 ALPHA*PORTFOLIO*.txt
 Perplexity.md
 Perplex/
+
+# --- One-off diagnostics and their logs (root only) ----------------------
+/_diag_*.py
+/_probe_*.py
+/_oi_fresh.py
+/_run1127.*
+/_ttq.*
+/_credit.*
+/_app_info.*
+/_tickers.txt
+/*_log.txt
+/*.log
