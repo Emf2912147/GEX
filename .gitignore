@@ -85,3 +85,16 @@ Renew *.bat
 # beyond-30-DTE open interest from tastytrade, local only (2026-12-03)
 history/long_oi_local/
 tastytrade_long_oi_log.txt
+
+# --- Dated/ad-hoc backup dirs ---------------------------------------------
+# _backup/ only matches that exact name; sessions also create dated variants
+# (e.g. _backup_20261203/) holding copies of credential-handling scripts.
+_backup_*/
+_to_delete/
+
+# --- Personal / cross-project material, not part of this public pipeline --
+# Multi-account portfolio monitoring notes and a separate private repo's
+# agent instructions. Neither belongs in a public repo.
+ALPHA*PORTFOLIO*.txt
+Perplexity.md
+Perplex/
