@@ -61603,3 +61603,106 @@ requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: https://cdn-
 2026-12-07T19:17:37+00:00  appended 9 state row(s)
 2026-12-07T19:17:40+00:00  VIX: 23.62 (+9.0% 1d, -7.9% 20d)  VIX9D: 25.82  term backwardation(short-rich)  VX 22.23/22.32 contango (basis -1.40) [tastytrade] -> vix_state.csv
 2026-12-07T19:17:40+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
+2026-12-07T20:04:58+00:00  --- intraday capture  symbols=SPX SPY QQQ IWM XLK SMH XLF GLD TLT
+2026-12-07T20:04:58+00:00  SPX: greek fill gamma 100.0% / iv 100.0%
+2026-12-07T20:04:58+00:00  SPX: 9,338 contracts -> SPX__410000.parquet
+2026-12-07T20:04:58+00:00  SPX: spot 7,207.22  netGEX(win) -42.67Bn  flip 7398.2856  walls 7600.0/7000.0  negative  RR25 -0.074158 (STEEP)  P/C 
+2026-12-07T20:04:58+00:00  SPY: greek fill gamma 100.0% / iv 100.0%
+2026-12-07T20:04:58+00:00  SPY: 3,124 contracts -> SPY__410000.parquet
+2026-12-07T20:04:58+00:00  SPY: spot 719.59  netGEX(win) -7.30Bn  flip 736.1327  walls 775.0/715.0  negative  RR25 -0.072875 (STEEP)  P/C 
+2026-12-07T20:04:58+00:00  QQQ: FAILED -- Every contract in the feed has already expired.
+2026-12-07T20:04:58+00:00  REFUSED -- IWM: pull block not ok (no reason given)
+2026-12-07T20:04:58+00:00  REFUSED -- XLK: pull block not ok (no reason given)
+2026-12-07T20:04:58+00:00  REFUSED -- SMH: pull block not ok (no reason given)
+2026-12-07T20:04:58+00:00  REFUSED -- XLF: pull block not ok (no reason given)
+2026-12-07T20:04:58+00:00  REFUSED -- GLD: pull block not ok (no reason given)
+2026-12-07T20:04:58+00:00  REFUSED -- TLT: pull block not ok (no reason given)
+2026-12-07T20:04:58+00:00  appended 2 state row(s)
+2026-12-07T20:05:13+00:00  VIX: tastytrade snapshot failed (_NoFlag: access-token exchange failed: unreachable (ConnectionError) after 3 attempts), falling back to Yahoo
+2026-12-07T20:05:14+00:00  VIX: FAILED -- HTTPSConnectionPool(host='query1.finance.yahoo.com', port=443): Max retries exceeded with url: /v8/finance/chart/%5EVIX?range=1mo&interval=1d (Caused by NameResolutionError("HTTPSConnection(host='query1.finance.yahoo.com', port=443): Failed to resolve 'query1.finance.yahoo.com' ([Errno 11001] getaddrinfo failed)"))
+Traceback (most recent call last):
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\util\connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\socket.py", line 989, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 11001] getaddrinfo failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connectionpool.py", line 788, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connectionpool.py", line 1106, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connection.py", line 759, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connection.py", line 211, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='query1.finance.yahoo.com', port=443): Failed to resolve 'query1.finance.yahoo.com' ([Errno 11001] getaddrinfo failed)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\requests\adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\connectionpool.py", line 842, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\urllib3\util\retry.py", line 543, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='query1.finance.yahoo.com', port=443): Max retries exceeded with url: /v8/finance/chart/%5EVIX?range=1mo&interval=1d (Caused by NameResolutionError("HTTPSConnection(host='query1.finance.yahoo.com', port=443): Failed to resolve 'query1.finance.yahoo.com' ([Errno 11001] getaddrinfo failed)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\EMFS\GEX\gex_intraday.py", line 1538, in main
+    vix_row = capture_vix(args, logpath, now)
+  File "C:\Users\EMFS\GEX\gex_intraday.py", line 679, in capture_vix
+    vix_data = fetch_vix_quote("VIX", snap)
+  File "C:\Users\EMFS\GEX\gex_intraday.py", line 564, in fetch_vix_quote
+    return ixh.quote(symbol)
+           ~~~~~~~~~^^^^^^^^
+  File "C:\Users\EMFS\GEX\index_history.py", line 137, in quote
+    q = _chart(symbol, "1mo")
+  File "C:\Users\EMFS\GEX\index_history.py", line 65, in _chart
+    r = requests.get(CHART_URL.format(sym=ysym), headers=HEADERS,
+                     params={"range": rng, "interval": "1d"}, timeout=TIMEOUT_S)
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\requests\api.py", line 87, in get
+    return request("get", url, params=params, **kwargs)
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\requests\api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\requests\sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\requests\sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "C:\Users\EMFS\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\requests\adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='query1.finance.yahoo.com', port=443): Max retries exceeded with url: /v8/finance/chart/%5EVIX?range=1mo&interval=1d (Caused by NameResolutionError("HTTPSConnection(host='query1.finance.yahoo.com', port=443): Failed to resolve 'query1.finance.yahoo.com' ([Errno 11001] getaddrinfo failed)"))
+
+2026-12-07T20:05:14+00:00  --- intraday done  ok=2  skipped=0  failed=2  REFUSED=6
