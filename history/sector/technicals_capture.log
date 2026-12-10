@@ -1439,3 +1439,10 @@
 2026-12-10T15:21:02.696277+00:00Z  no usable history for 1 names -- ['VYLR']
 2026-12-10T15:21:02.696814+00:00Z  === technicals capture done: 121/121 names captured, 0 with options data ===
 2026-12-10T15:21:02.696844+00:00Z  === WARNING: NOT ONE name has options data -- the chain source is unusable this run, the rows are price-only ===
+2026-12-10T19:46:11.833320+00:00Z  universe: 121 names from fundamentals 2026-12-05
+2026-12-10T19:46:11.833461+00:00Z  === technicals capture start (121 names) ===
+2026-12-10T19:46:17.079027+00:00Z  yfinance batch 1: 99/100 with history
+2026-12-10T19:46:18.333027+00:00Z  yfinance batch 2: 24/25 with history
+2026-12-10T19:46:18.333102+00:00Z  no usable history for 2 names -- ['MO', 'VYLR']
+2026-12-10T19:46:18.333497+00:00Z  === technicals capture done: 121/121 names captured, 0 with options data ===
+2026-12-10T19:46:18.333532+00:00Z  === WARNING: NOT ONE name has options data -- the chain source is unusable this run, the rows are price-only ===
