@@ -1,3 +1,5 @@
 2026-12-11: daily_metrics rows for sessions 2026-12-07 and 2026-12-08 (9 symbols each) were RECONSTRUCTED, not captured.
 Method: first intraday chain snapshot of the following session (settled OI, Schwab OI without the tastytrade patch), official closes from Robinhood, run through schwab_daily.capture_symbol_from_pull with a frozen 07:00 ET clock.
 Validated on session 2026-12-09: regime sign 9/9, walls 5/9 identical, flip within ~0.2-0.5% on most, net GEX within ~15-30% on most (GLD, QQQ, XLK further off). No raw chain files exist for these sessions.
+
+2026-12-12 13:29  heal.py rebuilt session 2026-12-01 (SMH) from the first intraday chain of 2026-12-02. APPROXIMATE: regime/walls/flip reliable, GEX magnitudes +-15-30%; no raw chain stored.
