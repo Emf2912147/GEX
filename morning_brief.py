@@ -492,6 +492,50 @@ def render(o):
     return "\n".join(L)
 
 
+def capitulation_block():
+    """Daily capitulation score from history/capitulation_score.json (written by
+    capitulation_score.py at the 7:00 AM capture). Returns (banner, block); banner is
+    non-empty at 60+ or when the score jumped 15+ points in 5 days into the 50s.
+    Missing/broken file = ("", "")."""
+    try:
+        import numpy as _np
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history", "capitulation_score.json")
+        if not os.path.exists(path):
+            return "", ""
+        j = json.load(open(path, encoding="utf-8"))
+        s, z, ch = j["score"], j["zone"], j.get("change_5d") or 0.0
+        today = datetime.now(ZoneInfo("America/New_York")).date()
+        gap = int(_np.busday_count(j["as_of"], today.isoformat()))
+        stale = f"  [STALE: data through {j['as_of']}]" if gap >= 2 else ""
+        top = "; ".join(f"{t['label']} ({t['percentile']}th pct)" for t in j["top_markers"])
+        low = "at a 10-day low" if j["at_10d_low"] else "not at a 10-day low"
+        age = f"decline {j['decline_age_sessions']} sessions old" if j["decline_age_sessions"] else "no 5%+ decline under way"
+        block = "\n".join([
+            f"CAPITULATION SCORE  {s:.0f}/100  {z}  (5-day change {ch:+.0f}; 10-day high {j['max_10d']:.0f}){stale}",
+            f"  SPX {j['spx_close']:,.0f} is {j['dd_from_6m_high_pct']:.1f}% below its 6-month high; {age}; {low}.",
+            f"  Strongest markers: {top}.",
+            "  Zones: <50 normal | 50-60 elevated | 60-70 APPROACHING | 70-80 CAPITULATION ZONE | 80+ PEAK.",
+            "  Weights lean on recent, policy-driven lows (3-year half-life). A zone is not the exact day.",
+        ])
+        note = {
+            "APPROACHING CAPITULATION": "At 60-70 a real low has been within 5 sessions about 1 day in 5 (2010-2026).",
+            "CAPITULATION ZONE": "At 70-80 a real low has been within 5 sessions about 1 day in 3; median further fall 3-6%, worst -18% (2010-2026).",
+            "PEAK CAPITULATION": "At 80+ a real low has been within 5 sessions about 2 days in 5; median further fall about 3%, worst -14% (2010-2026).",
+        }
+        banner = ""
+        if s >= 60 or (s >= 50 and ch >= 15):
+            head = z if s >= 60 else "RISING TOWARD CAPITULATION"
+            bar = "=" * 72
+            banner = "\n".join([bar, f">>> {head}: capitulation score {s:.0f}/100 ({ch:+.0f} in 5 days) <<<{stale}",
+                                "    " + note.get(z, "Score jumped 15+ points in 5 days; 60 is the approach line."),
+                                "    Strongest: " + ", ".join(t["label"] for t in j["top_markers"]), bar])
+        return banner, block
+    except Exception:
+        return "", ""
+
+
 def watch_list_block():
     """Standing note appended to the full morning email while a watch_list.txt is active.
     First line of watch_list.txt: ACTIVE YYYY-MM-DD YYYY-MM-DD (inclusive, New York date);
@@ -522,8 +566,13 @@ if __name__ == "__main__":
     if a.json:
         print(json.dumps(o, indent=1, default=str))
     else:
+        _cap_banner, _cap_block = capitulation_block() if not a.close else ("", "")
+        if _cap_banner:
+            print(_cap_banner + "\n")
         print(render_close(o) if a.close else render(o))
         if not a.close:
             _extra = watch_list_block()
             if _extra:
                 print("\n" + _extra)
+            if _cap_block:
+                print("\n" + _cap_block)
