@@ -492,6 +492,26 @@ def render(o):
     return "\n".join(L)
 
 
+def watch_list_block():
+    """Standing note appended to the full morning email while a watch_list.txt is active.
+    First line of watch_list.txt: ACTIVE YYYY-MM-DD YYYY-MM-DD (inclusive, New York date);
+    the rest is printed verbatim. Missing file / outside the window / any problem = nothing."""
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch_list.txt")
+        if not os.path.exists(path):
+            return ""
+        lines = open(path, encoding="utf-8").read().splitlines()
+        tag = lines[0].split()
+        if len(tag) != 3 or tag[0] != "ACTIVE":
+            return ""
+        today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        return "\n".join(lines[1:]).strip() if tag[1] <= today <= tag[2] else ""
+    except Exception:
+        return ""
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -503,3 +523,7 @@ if __name__ == "__main__":
         print(json.dumps(o, indent=1, default=str))
     else:
         print(render_close(o) if a.close else render(o))
+        if not a.close:
+            _extra = watch_list_block()
+            if _extra:
+                print("\n" + _extra)
