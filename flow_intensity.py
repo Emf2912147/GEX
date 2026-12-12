@@ -98,6 +98,7 @@ ROLLOFF_SESSIONS = 5   # roll-off flag: front monthly this close ...
 ROLLOFF_SHARE = 0.5    # ... and carrying at least this share of the charm bid
 LOOKBACK = 60          # prior sessions ranked against
 MIN_HISTORY = 15       # prior sessions needed before a grade is given
+COVERAGE_TOL_DTE = 15.0  # a prior session is comparable if its window reached within this many days of today's
 GAP_CLIP = 10.0        # vol points
 RV_MAX_AGE_DAYS = 5
 WEIGHTS = {"charm": 0.5, "vanna": 0.5}
@@ -205,6 +206,41 @@ def two_month_flows(raw: pd.DataFrame, symbol: str, front: date, nxt: date) -> d
     }
 
 
+def _merge_long_oi(raw: pd.DataFrame, symbol: str, session: str, histdir: str) -> pd.DataFrame:
+    """Add the beyond-30-DTE contracts from history/long_oi_local/<session>/<symbol>.csv
+    (tastytrade_long_oi.py, local only) that the stored chain does not reach, so the
+    flow window really spans HORIZON_DTE days. Added 2026-12-12: since the Cboe feed was
+    dropped (2026-11-23) the SPX chain stopped at ~29 DTE and every SPX flow reading
+    left out the next monthly, understating it ~2-4x against the older readings.
+    No file (older sessions, step failed) = the chain unchanged."""
+    path = os.path.join(histdir, "long_oi_local", session, f"{symbol.upper()}.csv")
+    if not os.path.exists(path) or raw.empty:
+        return raw
+    try:
+        lo = pd.read_csv(path)
+        have = float(pd.to_numeric(raw["dte"], errors="coerce").max())
+        cap = pd.Timestamp(str(raw["capture_ts"].iloc[0]))
+        cap = cap.tz_localize("UTC") if cap.tzinfo is None else cap.tz_convert("UTC")
+        exp = pd.to_datetime(lo["expiry"]) + pd.Timedelta(hours=16)
+        exp = exp.dt.tz_localize("America/New_York").dt.tz_convert("UTC")
+        lo = lo.assign(dte=(exp - cap).dt.total_seconds() / 86400.0, _exp=exp.dt.tz_localize(None))
+        lo = lo[(lo["dte"] > have) & (lo["dte"] <= HORIZON_DTE)
+                & (lo["open_interest"] > 0) & (lo["iv"] > 0)]
+        if lo.empty:
+            return raw
+        add = pd.DataFrame({
+            "symbol": symbol, "feed_ts": raw["feed_ts"].iloc[0], "capture_ts": raw["capture_ts"].iloc[0],
+            "spot": float(raw["spot"].iloc[0]), "expiry": lo["_exp"].to_numpy(),
+            "strike": lo["strike"].to_numpy(float), "type": lo["type"].to_numpy(),
+            "volume": 0, "oi": lo["open_interest"].to_numpy(float),
+            "iv": lo["iv"].to_numpy(float), "gamma": lo["gamma"].to_numpy(float),
+            "delta": lo["delta"].to_numpy(float), "dte": lo["dte"].to_numpy(float)})
+        return pd.concat([raw, add.reindex(columns=raw.columns)], ignore_index=True)
+    except Exception as ex:  # pragma: no cover - never let the extra data break a capture
+        print(f"long-dated OI merge skipped for {symbol} {session}: {ex}")
+        return raw
+
+
 def session_row(raw: pd.DataFrame, symbol: str, session: str, histdir: str,
                 metrics: pd.DataFrame | None) -> dict | None:
     """One stored row of flow metrics for a symbol's chain."""
@@ -213,7 +249,7 @@ def session_row(raw: pd.DataFrame, symbol: str, session: str, histdir: str,
     # so the front is the following one
     opex = monthly_opex(sday + timedelta(days=1))
     nxt = next_monthly(opex)
-    f = two_month_flows(raw, symbol, opex, nxt)
+    f = two_month_flows(_merge_long_oi(raw, symbol, session, histdir), symbol, opex, nxt)
     if f is None:
         return None
     spot = float(raw["spot"].iloc[0])
@@ -391,6 +427,18 @@ def score_from_history(hist: pd.DataFrame, symbol: str, session: str | None = No
     if today.empty:
         return None
     prior = h[h["session_date"].astype(str) < session]
+    # Rank only against sessions measured over a comparable window. SPX lost its
+    # long-dated strikes when the Cboe feed was dropped (2026-11-23): readings from a
+    # ~60-DTE window and a ~30-DTE window are not the same quantity, and the odd
+    # truncated ETF day (SPY 2026-12-04, 24 DTE) is a one-off. Too few comparable
+    # sessions simply means "building history" instead of a false grade.
+    try:
+        cov = float(today.iloc[-1]["window_max_dte"])
+        pc = pd.to_numeric(prior["window_max_dte"], errors="coerce")
+        if cov == cov:
+            prior = prior[(pc - cov).abs() <= COVERAGE_TOL_DTE]
+    except Exception:  # pragma: no cover - old rows without the column
+        pass
     return score_row(today.iloc[-1].to_dict(), prior)
 
 
@@ -455,6 +503,29 @@ def backfill(histdir: str) -> int:
     return len(load_history(histdir))
 
 
+def refresh_session(histdir: str, session: str) -> int:
+    """Recompute one session's flow rows from its stored raw chains (plus any
+    long-dated OI now on disk). Run after tastytrade_long_oi.py in the capture."""
+    metrics_path = os.path.join(histdir, "daily_metrics.csv")
+    metrics = pd.read_csv(metrics_path, dtype={"feed_ts": str}) if os.path.exists(metrics_path) else None
+    folder = os.path.join(histdir, "raw", session)
+    rows = []
+    for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not fn.endswith(".parquet"):
+            continue
+        sym = fn[:-8]
+        try:
+            r = session_row(pd.read_parquet(os.path.join(folder, fn)), sym, session, histdir, metrics)
+        except Exception as ex:  # pragma: no cover
+            print(f"skip {session} {sym}: {ex}")
+            continue
+        if r is not None:
+            rows.append(r)
+    if rows:
+        upsert(histdir, rows)
+    return len(rows)
+
+
 def usd(x) -> str:
     """$ amount for display: +$1.2bn, -$350m."""
     if x is None or pd.isna(x):
@@ -469,7 +540,11 @@ def main(argv=None):
     ap.add_argument("--histdir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "history"))
     ap.add_argument("--backfill", action="store_true", help="rebuild flow_metrics.csv from history/raw")
     ap.add_argument("--symbols", default="SPX,SPY,QQQ,IWM,SMH")
+    ap.add_argument("--refresh-session", default=None, metavar="YYYY-MM-DD",
+                    help="recompute that session's rows (adds long-dated OI when on disk)")
     a = ap.parse_args(argv)
+    if a.refresh_session:
+        print(f"{HISTORY_FILE}: refreshed {refresh_session(a.histdir, a.refresh_session)} rows for {a.refresh_session}")
     if a.backfill:
         print(f"{HISTORY_FILE}: {backfill(a.histdir)} rows")
     hist = load_history(a.histdir)
