@@ -288,10 +288,14 @@ def step_missing_daily(apply, stamp, today, now_et):
 
 
 def _sort_daily():
+    """Leave existing rows exactly where they are (the file is not strictly ordered by
+    session); only move the newly appended rows to sit after the last row of their own
+    session. Keeps the file's CRLF line endings so the git diff is just the new rows."""
     p = os.path.join(HIST, "daily_metrics.csv")
+    raw = open(p, newline="", encoding="utf-8").read()
+    crlf = "\r\n" in raw
     d = pd.read_csv(p, dtype=str, keep_default_na=False)
-    d = d.sort_values(["session_date", "symbol"], kind="stable")
-    d.to_csv(p, index=False)
+    d.to_csv(p, index=False, lineterminator="\r\n" if crlf else "\n")
 
 
 # ------------------------------------------------------------------------- 5
