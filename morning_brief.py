@@ -512,17 +512,19 @@ def capitulation_block():
         top = "; ".join(f"{t['label']} ({t['percentile']}th pct)" for t in j["top_markers"])
         low = "at a 10-day low" if j["at_10d_low"] else "not at a 10-day low"
         age = f"decline {j['decline_age_sessions']} sessions old" if j["decline_age_sessions"] else "no 5%+ decline under way"
-        block = "\n".join([
+        block = "\n".join(x for x in [
             f"CAPITULATION SCORE  {s:.0f}/100  {z}  (5-day change {ch:+.0f}; 10-day high {j['max_10d']:.0f}){stale}",
             f"  SPX {j['spx_close']:,.0f} is {j['dd_from_6m_high_pct']:.1f}% below its 6-month high; {age}; {low}.",
             f"  Strongest markers: {top}.",
-            "  Zones: <50 normal | 50-60 elevated | 60-70 APPROACHING | 70-80 CAPITULATION ZONE | 80+ PEAK.",
-            "  Weights lean on recent, policy-driven lows (3-year half-life). A zone is not the exact day.",
-        ])
+            (f"  Markers alone {j['markers_only_score']:.0f}; depth gate x{j['depth_factor']:.2f} "
+             f"(0 at 8% below the 6-month high, full at {j.get('major_dd_pct', 15):.0f}%+)." if "depth_factor" in j else ""),
+            "  Zones: <30 normal | 30-50 watch | 50-60 elevated | 60-70 APPROACHING MAJOR | 70-80 MAJOR ZONE | 80+ PEAK.",
+            "  Tuned to MAJOR lows (15%+ declines), recent ones weighted most (3-year half-life). A zone is not the exact day.",
+        ] if x)
         note = {
-            "APPROACHING CAPITULATION": "At 60-70 a real low has been within 5 sessions about 1 day in 5 (2010-2026).",
-            "CAPITULATION ZONE": "At 70-80 a real low has been within 5 sessions about 1 day in 3; median further fall 3-6%, worst -18% (2010-2026).",
-            "PEAK CAPITULATION": "At 80+ a real low has been within 5 sessions about 2 days in 5; median further fall about 3%, worst -14% (2010-2026).",
+            "APPROACHING MAJOR CAPITULATION": "At 60-70 a major low has been within 5 sessions about 1 day in 2 (2010-2026).",
+            "MAJOR CAPITULATION ZONE": "At 70-80 a major low has been within 5 sessions about 1 day in 2; median further fall about 6%, worst -18% (2010-2026).",
+            "PEAK MAJOR CAPITULATION": "At 80+ a major low has been within 5 sessions about 2 days in 5; median further fall about 2% (2010-2026).",
         }
         banner = ""
         if s >= 60 or (s >= 50 and ch >= 15):

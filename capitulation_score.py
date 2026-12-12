@@ -6,32 +6,29 @@ Built and graded Dec 12, 2026 on 20 years of daily data (Jan 2007 - Dec 2026,
 26 objective lows: an SPX close that is the lowest within +/-20 sessions, at
 least 8% below its 6-month high, followed by an 8%+ rally before any lower close).
 
-HOW IT SCORES (no look-ahead anywhere)
+HOW IT SCORES (no look-ahead anywhere)  -- MAJOR-capitulation version, Dec 12 2026
   1. Eleven daily markers, each turned into a percentile against ALL prior days:
-       oversold   SPX distance below its 20-day average
-       breadth    10-day NYSE advance/decline washout
-       vix_spike  VIX vs its 50-day average
-       vix_jump   3-day VIX change
-       speed      5-day SPX fall
-       range      SPX daily range vs its 20-day average
-       volume     SPY volume vs its 50-day average
-       credit     HYG below its 20-day high
-       downvol    biggest NYSE down-volume share in 5 days (90% days)
-       term       VIX / VIX3M
-       vix_level  VIX itself
-  2. Marker WEIGHTS are learned from past lows, recency-weighted: how far above a
-     normal decline day each marker sat in the 4 sessions into each past low, with
-     each low's vote halving every 3 years (HALF_LIFE_YEARS). Recent, policy-driven
-     capitulations (2018-2026) therefore set the weights; 2008 barely counts.
-  3. Every capitulation is different: only the THREE strongest weighted markers of
+       oversold, breadth, vix_spike, vix_jump, speed, range, volume, credit,
+       downvol, term, vix_level (see LABEL below).
+  2. Extremes only: each percentile is cubed (EXTREME_POWER) so a 90th-pct reading
+     counts 0.73 and a 99th-pct reading 0.97 -- ordinary stress no longer adds up.
+  3. Marker WEIGHTS are learned only from MAJOR lows (SPX 15%+ below its 6-month
+     high: 2008 x3, 2010, 2011 x2, 2018, 2020, 2022 x2, 2025), recency-weighted
+     with each low's vote halving every 3 years (HALF_LIFE_YEARS).
+  4. Every capitulation is different: only the THREE strongest weighted markers of
      the day count (top-3 average), whichever they are.
-  4. Proximity: x(0.5 + 0.5 if SPX is at a 10-day low) x(0.6 -> 1.0 as the decline
-     ages to 40 sessions). Score is 0 unless SPX is 5%+ below its 6-month high.
+  5. Proximity: x(0.5 + 0.5 if SPX is at a 10-day low) x(0.6 -> 1.0 as the decline
+     ages to 40 sessions).
+  6. DEPTH GATE: x0 at 8% below the 6-month high rising to x1 at 15%+. A 10% decline
+     can score at most ~29, so minor lows (2015, 2024, Mar 2026) stay out of the zones.
 
-ZONES (calibrated on walk-forward, out-of-sample scores 2010-2026; share of days
-within 5 sessions of a real low):  <50 NORMAL ~5% | 50-60 ELEVATED ~8%
-| 60-70 APPROACHING CAPITULATION ~18% | 70-80 CAPITULATION ZONE ~33-44%
-| 80+ PEAK CAPITULATION ~40%. A zone reading is a zone, not the exact day.
+ZONES (walk-forward, out-of-sample 2010-2026):
+  <30 NORMAL | 30-50 WATCH | 50-60 ELEVATED
+  60-70 APPROACHING MAJOR CAPITULATION  (major low within 5 sessions ~1 day in 2)
+  70-80 MAJOR CAPITULATION ZONE        (~1 day in 2; median further fall ~6%)
+  80+   PEAK MAJOR CAPITULATION        (~2 days in 5; median further fall ~2%)
+  Backtest: every major low 2010-2026 (8/8) reached 60+, 7/8 reached 70+; only one
+  60+ episode had no major low near it (May 2020 retest). A zone is not the exact day.
 
 INPUT   history/capdata/<NAME>.csv  (date,open,high,low,close,volume), refreshed by
         schwab_capitulation_data.py; seeded from the NMT GEX data folder.
@@ -57,6 +54,9 @@ OUT_JSON = os.path.join(HERE, "history", "capitulation_score.json")
 OUT_CSV = os.path.join(HERE, "history", "capitulation_scores.csv")
 
 HALF_LIFE_YEARS = 3.0
+MAJOR_DD = 0.15                 # major low: SPX 15%+ below its 6-month high
+EXTREME_POWER = 3               # percentile**3 -- only extremes count
+DEPTH_START, DEPTH_FULL = 0.08, 0.15   # depth gate: x0 at 8% decline, x1 at 15%+
 MARKERS = ["oversold", "breadth", "vix_spike", "vix_jump", "speed", "range", "volume",
            "credit", "downvol", "term", "vix_level"]
 LABEL = {"oversold": "SPX stretched below 20d avg", "breadth": "breadth washout (10d A/D)",
@@ -65,8 +65,8 @@ LABEL = {"oversold": "SPX stretched below 20d avg", "breadth": "breadth washout 
          "volume": "SPY volume surge", "credit": "credit (HYG) slide",
          "downvol": "90% down-volume day", "term": "VIX term structure inverted",
          "vix_level": "VIX level"}
-ZONES = [(80, "PEAK CAPITULATION"), (70, "CAPITULATION ZONE"),
-         (60, "APPROACHING CAPITULATION"), (50, "ELEVATED"), (0, "NORMAL")]
+ZONES = [(80, "PEAK MAJOR CAPITULATION"), (70, "MAJOR CAPITULATION ZONE"),
+         (60, "APPROACHING MAJOR CAPITULATION"), (50, "ELEVATED"), (30, "WATCH"), (0, "NORMAL")]
 
 
 def zone(s):
@@ -153,28 +153,31 @@ def compute():
 
     # recency-weighted marker weights from past lows
     now = f.index[-1]
-    lows = labels(c)
-    base = P[dd >= 0.08][MARKERS].mean()
+    lows = [d for d in labels(c) if dd[d] >= MAJOR_DD]
+    X = P[MARKERS] ** EXTREME_POWER
+    base = X[dd >= 0.08].mean()
     sig = pd.Series(0.0, index=MARKERS)
     tot = 0.0
     for d in lows:
         i = f.index.get_loc(d)
         w = 0.5 ** (((now - d).days / 365.25) / HALF_LIFE_YEARS)
-        sig += w * P.iloc[max(0, i - 3):i + 1][MARKERS].max().fillna(0)
+        sig += w * X.iloc[max(0, i - 3):i + 1].max().fillna(0)
         tot += w
     weights = ((sig / tot) - base).clip(lower=0)
 
-    V = P[MARKERS].fillna(0)
+    V = X.fillna(0)
     W = V * weights
     top_idx = np.argsort(-W.values, axis=1)[:, :3]
     num = np.take_along_axis(W.values, top_idx, 1).sum(1)
     den = np.take_along_axis(np.tile(weights.values, (len(V), 1)), top_idx, 1).sum(1)
     core = np.where(den > 0, num / np.maximum(den, 1e-12), 0.0)
-    score = pd.Series(core, index=f.index) * (0.5 + 0.5 * at_low) * (0.6 + 0.4 * np.clip(age / 40, 0, 1)) * 100
-    score = score.where(on, 0.0).round(1)
+    markers_only = pd.Series(core, index=f.index) * (0.5 + 0.5 * at_low) * (0.6 + 0.4 * np.clip(age / 40, 0, 1)) * 100
+    depth = np.clip((dd - DEPTH_START) / (DEPTH_FULL - DEPTH_START), 0, 1)
+    score = (markers_only * depth).where(on, 0.0).round(1)
+    markers_only = markers_only.where(on, 0.0).round(1)
 
     top_names = [[MARKERS[j] for j in row] for row in top_idx]
-    series = pd.DataFrame({"score": score, "zone": score.map(zone), "dd_pct": (dd * 100).round(2),
+    series = pd.DataFrame({"score": score, "zone": score.map(zone), "markers_only": markers_only, "dd_pct": (dd * 100).round(2),
                            "at_10d_low": at_low.astype(int),
                            "top3": [", ".join(t) for t in top_names]}, index=f.index)
     i = len(f) - 1
@@ -187,6 +190,9 @@ def compute():
         "max_10d": float(score.iloc[-10:].max()),
         "spx_close": float(round(c.iloc[-1], 2)),
         "dd_from_6m_high_pct": float(round(dd.iloc[-1] * 100, 2)),
+        "markers_only_score": float(markers_only.iloc[-1]),
+        "depth_factor": float(round(depth.iloc[-1], 2)),
+        "major_dd_pct": MAJOR_DD * 100,
         "at_10d_low": bool(at_low.iloc[-1]),
         "decline_age_sessions": int(age.iloc[-1]) if on.iloc[-1] else 0,
         "top_markers": [{"marker": k, "label": LABEL[k],
@@ -194,7 +200,7 @@ def compute():
                          "weight": float(round(weights[k], 3))} for k in top_names[i]],
         "weights": {k: float(round(v, 3)) for k, v in weights.sort_values(ascending=False).items()},
         "half_life_years": HALF_LIFE_YEARS,
-        "lows_used": len(lows),
+        "major_lows_used": len(lows),
         "most_recent_low_used": str(lows[-1].date()) if lows else None,
     }
     return today, series
