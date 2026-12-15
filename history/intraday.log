@@ -66819,3 +66819,52 @@ requests.exceptions.ConnectionError: HTTPSConnectionPool(host='query1.finance.ya
 2026-12-14T21:06:57+00:00  appended 9 state row(s)
 2026-12-14T21:07:01+00:00  VIX: 24.70 (+6.2% 1d, +28.0% 20d)  VIX9D: 25.39  term backwardation(short-rich)  VX 23.93/23.07 backwardation (basis -0.78) [tastytrade] -> vix_state.csv
 2026-12-14T21:07:01+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
+2026-12-15T14:41:36+00:00  --- intraday capture  symbols=SPX SPY QQQ IWM XLK SMH XLF GLD TLT
+2026-12-15T14:41:37+00:00  SPX: greek fill gamma 99.5% / iv 100.0%
+2026-12-15T14:41:38+00:00  SPX: 10,060 contracts -> SPX__860000.parquet
+2026-12-15T14:41:38+00:00  SPX: spot 7,012.37  netGEX(win) -48.66Bn  flip 7207.9672  walls 7095.0/6900.0  negative  RR25 -0.069569 (STEEP)  P/C 
+2026-12-15T14:41:38+00:00  SPY: greek fill gamma 49.5% / iv 100.0%
+2026-12-15T14:41:38+00:00  SPY: gamma recomputed from IV on 6,786/6,786 (feed zero 46% -> 0%)
+2026-12-15T14:41:39+00:00  SPY: 3,864 contracts -> SPY__860000.parquet
+2026-12-15T14:41:39+00:00  SPY: spot 700.35  netGEX(win) -7.11Bn  flip 713.2809  walls 750.0/695.0  negative  RR25 -0.04976 (STEEP)  P/C 1.2409
+2026-12-15T14:41:39+00:00  QQQ: greek fill gamma 48.9% / iv 100.0%
+2026-12-15T14:41:39+00:00  QQQ: gamma recomputed from IV on 6,780/6,780 (feed zero 46% -> 0%)
+2026-12-15T14:41:40+00:00  QQQ: 3,246 contracts -> QQQ__860000.parquet
+2026-12-15T14:41:40+00:00  QQQ: spot 636.82  netGEX(win) -3.57Bn  flip 649.1758  walls 680.0/630.0  negative  RR25 -0.06266 (STEEP)  P/C 0.9057
+2026-12-15T14:41:40+00:00  IWM: greek fill gamma 63.2% / iv 100.0%
+2026-12-15T14:41:40+00:00  IWM: gamma recomputed from IV on 3,852/3,852 (feed zero 40% -> 0%)
+2026-12-15T14:41:40+00:00  IWM: 1,758 contracts -> IWM__860000.parquet
+2026-12-15T14:41:40+00:00  IWM: spot 261.13  netGEX(win) -3.51Bn  flip 277.2993  walls 280.0/260.0  negative  RR25 -0.03868 (STEEP)  P/C 1.1249
+2026-12-15T14:41:40+00:00  XLK: greek fill gamma 81.6% / iv 100.0%
+2026-12-15T14:41:40+00:00  XLK: gamma recomputed from IV on 1,356/1,356 (feed zero 17% -> 0%)
+2026-12-15T14:41:40+00:00  XLK: 504 contracts -> XLK__860000.parquet
+2026-12-15T14:41:40+00:00  XLK: spot 154.10  netGEX(win) -0.02Bn  flip 161.5942  walls 155.0/150.0  negative  RR25 -0.05297 (STEEP)  P/C 0.6983
+2026-12-15T14:41:41+00:00  SMH: greek fill gamma 68.0% / iv 100.0%
+2026-12-15T14:41:41+00:00  SMH: gamma recomputed from IV on 3,160/3,160 (feed zero 35% -> 0%)
+2026-12-15T14:41:41+00:00  SMH: 932 contracts -> SMH__860000.parquet
+2026-12-15T14:41:41+00:00  SMH: spot 419.50  netGEX(win) -0.15Bn  flip 448.1352  walls 445.0/400.0  negative  RR25 -0.06655 (STEEP)  P/C 1.5662
+2026-12-15T14:41:41+00:00  XLF: greek fill gamma 97.9% / iv 100.0%
+2026-12-15T14:41:41+00:00  XLF: gamma recomputed from IV on 1,106/1,106 (feed zero 3% -> 0%)
+2026-12-15T14:41:42+00:00  XLF: 560 contracts -> XLF__860000.parquet
+2026-12-15T14:41:42+00:00  XLF: spot 53.57  netGEX(win) -0.20Bn  flip 56.7897  walls 57.0/53.0  negative  RR25 -0.04873 (STEEP)  P/C 0.9859
+2026-12-15T14:41:42+00:00  GLD: greek fill gamma 61.7% / iv 100.0%
+2026-12-15T14:41:42+00:00  GLD: gamma recomputed from IV on 4,402/4,402 (feed zero 38% -> 0%)
+2026-12-15T14:41:42+00:00  GLD: 2,288 contracts -> GLD__860000.parquet
+2026-12-15T14:41:42+00:00  GLD: spot 337.81  netGEX(win) -0.03Bn  flip 337.9264  walls 350.0/335.0  negative  RR25 -0.0076 (FLAT)  P/C 0.7353
+2026-12-15T14:41:42+00:00  TLT: greek fill gamma 84.2% / iv 100.0%
+2026-12-15T14:41:42+00:00  TLT: gamma recomputed from IV on 1,208/1,208 (feed zero 17% -> 0%)
+2026-12-15T14:41:42+00:00  TLT: 732 contracts -> TLT__860000.parquet
+2026-12-15T14:41:42+00:00  TLT: spot 82.07  netGEX(win) 0.94Bn  flip 80.08  walls 83.0/79.0  positive  RR25 0.02329 (FLAT)  P/C 1.7431
+2026-12-15T14:41:42+00:00  appended 9 state row(s)
+2026-12-15T14:41:47+00:00  VIX: 23.79 (-3.3% 1d, +3.8% 20d)  VIX9D: 23.63  term contango(short-cheap)  VX 23.38/22.82 backwardation (basis -0.41) [tastytrade] -> vix_state.csv
+2026-12-15T14:41:49+00:00  RV SPX: HV20 27.97%  down/up 1.15x  through 2026-12-14  (1,251 closes)
+2026-12-15T14:41:50+00:00  RV SPY: HV20 27.47%  down/up 1.14x  through 2026-12-14  (993 closes)
+2026-12-15T14:41:52+00:00  RV QQQ: HV20 40.90%  down/up 1.27x  through 2026-12-14  (992 closes)
+2026-12-15T14:41:53+00:00  RV IWM: HV20 26.49%  down/up 1.30x  through 2026-12-14  (989 closes)
+2026-12-15T14:41:55+00:00  RV XLK: HV20 53.31%  down/up 1.37x  through 2026-12-14  (993 closes)
+2026-12-15T14:41:57+00:00  RV SMH: HV20 86.55%  down/up 1.03x  through 2026-12-14  (993 closes)
+2026-12-15T14:41:59+00:00  RV XLF: HV20 18.55%  down/up 1.08x  through 2026-12-14  (993 closes)
+2026-12-15T14:42:00+00:00  RV GLD: HV20 31.68%  down/up 1.15x  through 2026-12-14  (989 closes)
+2026-12-15T14:42:01+00:00  RV TLT: HV20 11.80%  down/up 1.20x  through 2026-12-14  (993 closes)
+2026-12-15T14:42:01+00:00  appended 9 realized-vol row(s) -> realized_vol.csv
+2026-12-15T14:42:01+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written  rv=9
