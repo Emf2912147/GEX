@@ -68360,3 +68360,43 @@ requests.exceptions.ConnectionError: HTTPSConnectionPool(host='query1.finance.ya
 2026-12-17T16:06:58+00:00  appended 9 state row(s)
 2026-12-17T16:07:02+00:00  VIX: 21.13 (-11.1% 1d, -14.0% 20d)  VIX9D: 20.16  term contango(short-cheap)  VX 21.48/21.93 contango (basis +0.34) [tastytrade] -> vix_state.csv
 2026-12-17T16:07:02+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
+2026-12-17T16:22:12+00:00  --- intraday capture  symbols=SPX SPY QQQ IWM XLK SMH XLF GLD TLT
+2026-12-17T16:22:12+00:00  SPX: greek fill gamma 37.4% / iv 100.0%
+2026-12-17T16:22:12+00:00  SPX: gamma recomputed from IV on 19,810/19,810 (feed zero 61% -> 0%)
+2026-12-17T16:22:13+00:00  SPX: 12,424 contracts -> SPX__380000.parquet
+2026-12-17T16:22:13+00:00  SPX: spot 7,151.02  netGEX(win) -3.84Bn  flip 7194.041  walls 7400.0/7000.0  negative  RR25 -0.03867 (STEEP)  P/C 0.8058
+2026-12-17T16:22:13+00:00  SPY: greek fill gamma 47.6% / iv 100.0%
+2026-12-17T16:22:13+00:00  SPY: gamma recomputed from IV on 6,598/6,598 (feed zero 47% -> 0%)
+2026-12-17T16:22:13+00:00  SPY: 4,078 contracts -> SPY__380000.parquet
+2026-12-17T16:22:13+00:00  SPY: spot 714.27  netGEX(win) 1.01Bn  flip 710.9987  walls 725.0/700.0  positive  RR25 -0.03629 (STEEP)  P/C 0.688
+2026-12-17T16:22:13+00:00  QQQ: greek fill gamma 49.1% / iv 100.0%
+2026-12-17T16:22:13+00:00  QQQ: gamma recomputed from IV on 6,654/6,654 (feed zero 45% -> 0%)
+2026-12-17T16:22:13+00:00  QQQ: 3,548 contracts -> QQQ__380000.parquet
+2026-12-17T16:22:13+00:00  QQQ: spot 661.55  netGEX(win) 3.52Bn  flip 650.5779  walls 670.0/630.0  positive  RR25 -0.04512 (STEEP)  P/C 1.1355
+2026-12-17T16:22:13+00:00  IWM: greek fill gamma 57.2% / iv 100.0%
+2026-12-17T16:22:13+00:00  IWM: gamma recomputed from IV on 3,920/3,920 (feed zero 42% -> 0%)
+2026-12-17T16:22:13+00:00  IWM: 2,012 contracts -> IWM__380000.parquet
+2026-12-17T16:22:13+00:00  IWM: spot 264.07  netGEX(win) -3.16Bn  flip 270.6679  walls 280.0/260.0  negative  RR25 -0.02847 (STEEP)  P/C 1.0711
+2026-12-17T16:22:13+00:00  XLK: greek fill gamma 76.2% / iv 100.0%
+2026-12-17T16:22:13+00:00  XLK: gamma recomputed from IV on 1,390/1,390 (feed zero 18% -> 0%)
+2026-12-17T16:22:13+00:00  XLK: 662 contracts -> XLK__380000.parquet
+2026-12-17T16:22:13+00:00  XLK: spot 163.63  netGEX(win) -0.00Bn  flip 164.7291  walls 175.0/150.0  negative  RR25 -0.02292 (STEEP)  P/C 1.2071
+2026-12-17T16:22:13+00:00  SMH: greek fill gamma 61.0% / iv 100.0%
+2026-12-17T16:22:13+00:00  SMH: gamma recomputed from IV on 3,158/3,158 (feed zero 37% -> 0%)
+2026-12-17T16:22:14+00:00  SMH: 1,062 contracts -> SMH__380000.parquet
+2026-12-17T16:22:14+00:00  SMH: spot 460.76  netGEX(win) 0.05Bn  flip 459.8985  walls 465.0/450.0  positive  RR25 -0.04305 (STEEP)  P/C 0.6717
+2026-12-17T16:22:14+00:00  XLF: greek fill gamma 90.5% / iv 100.0%
+2026-12-17T16:22:14+00:00  XLF: gamma recomputed from IV on 1,062/1,062 (feed zero 9% -> 0%)
+2026-12-17T16:22:14+00:00  XLF: 612 contracts -> XLF__380000.parquet
+2026-12-17T16:22:14+00:00  XLF: spot 53.98  netGEX(win) -0.37Bn  flip 55.9764  walls 57.0/52.0  negative  RR25 -0.01078 (FLAT)  P/C 1.2174
+2026-12-17T16:22:14+00:00  GLD: greek fill gamma 56.3% / iv 100.0%
+2026-12-17T16:22:14+00:00  GLD: gamma recomputed from IV on 4,310/4,310 (feed zero 42% -> 0%)
+2026-12-17T16:22:14+00:00  GLD: 2,344 contracts -> GLD__380000.parquet
+2026-12-17T16:22:14+00:00  GLD: spot 336.76  netGEX(win) -0.34Bn  flip 341.5932  walls 353.0/335.0  negative  RR25 0.00509 (FLAT)  P/C 0.6733
+2026-12-17T16:22:14+00:00  TLT: greek fill gamma 83.1% / iv 100.0%
+2026-12-17T16:22:14+00:00  TLT: gamma recomputed from IV on 1,160/1,160 (feed zero 17% -> 0%)
+2026-12-17T16:22:14+00:00  TLT: 742 contracts -> TLT__380000.parquet
+2026-12-17T16:22:14+00:00  TLT: spot 80.78  netGEX(win) 0.39Bn  flip 79.7991  walls 82.0/79.0  positive  RR25 0.02085 (FLAT)  P/C 0.5978
+2026-12-17T16:22:14+00:00  appended 9 state row(s)
+2026-12-17T16:22:19+00:00  VIX: 20.92 (-12.0% 1d, -14.8% 20d)  VIX9D: 19.90  term contango(short-cheap)  VX 21.32/21.82 contango (basis +0.41) [tastytrade] -> vix_state.csv
+2026-12-17T16:22:19+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
