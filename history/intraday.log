@@ -68678,3 +68678,42 @@ requests.exceptions.ConnectionError: HTTPSConnectionPool(host='query1.finance.ya
 2026-12-17T18:22:06+00:00  appended 9 state row(s)
 2026-12-17T18:22:13+00:00  VIX: 20.51 (-13.7% 1d, -16.5% 20d)  VIX9D: 19.27  term contango(short-cheap)  VX 21.18/21.73 contango (basis +0.67) [tastytrade] -> vix_state.csv
 2026-12-17T18:22:13+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
+2026-12-17T18:42:01+00:00  --- intraday capture  symbols=SPX SPY QQQ IWM XLK SMH XLF GLD TLT
+2026-12-17T18:42:01+00:00  SPX: greek fill gamma 99.7% / iv 100.0%
+2026-12-17T18:42:01+00:00  SPX: 10,674 contracts -> SPX__090000.parquet
+2026-12-17T18:42:01+00:00  SPX: spot 7,181.25  netGEX(win) 1.81Bn  flip 7222.1231  walls 7400.0/7000.0  positive  RR25 -0.056817 (STEEP)  P/C 
+2026-12-17T18:42:02+00:00  SPY: greek fill gamma 46.6% / iv 100.0%
+2026-12-17T18:42:02+00:00  SPY: gamma recomputed from IV on 6,598/6,598 (feed zero 47% -> 0%)
+2026-12-17T18:42:02+00:00  SPY: 4,120 contracts -> SPY__090000.parquet
+2026-12-17T18:42:02+00:00  SPY: spot 717.40  netGEX(win) 0.97Bn  flip 710.9163  walls 725.0/700.0  positive  RR25 -0.03752 (STEEP)  P/C 0.7066
+2026-12-17T18:42:02+00:00  QQQ: greek fill gamma 48.2% / iv 100.0%
+2026-12-17T18:42:02+00:00  QQQ: gamma recomputed from IV on 6,654/6,654 (feed zero 45% -> 0%)
+2026-12-17T18:42:02+00:00  QQQ: 3,542 contracts -> QQQ__090000.parquet
+2026-12-17T18:42:02+00:00  QQQ: spot 665.12  netGEX(win) 4.05Bn  flip 650.6774  walls 680.0/630.0  positive  RR25 -0.05113 (STEEP)  P/C 1.0636
+2026-12-17T18:42:02+00:00  IWM: greek fill gamma 56.2% / iv 100.0%
+2026-12-17T18:42:02+00:00  IWM: gamma recomputed from IV on 3,920/3,920 (feed zero 43% -> 0%)
+2026-12-17T18:42:02+00:00  IWM: 2,036 contracts -> IWM__090000.parquet
+2026-12-17T18:42:02+00:00  IWM: spot 264.58  netGEX(win) -3.01Bn  flip 270.619  walls 280.0/260.0  negative  RR25 -0.02705 (STEEP)  P/C 0.9228
+2026-12-17T18:42:02+00:00  XLK: greek fill gamma 84.5% / iv 100.0%
+2026-12-17T18:42:02+00:00  XLK: gamma recomputed from IV on 1,390/1,390 (feed zero 12% -> 0%)
+2026-12-17T18:42:02+00:00  XLK: 666 contracts -> XLK__090000.parquet
+2026-12-17T18:42:02+00:00  XLK: spot 164.67  netGEX(win) -0.00Bn  flip 165.3452  walls 167.5/150.0  negative  RR25 -0.04815 (STEEP)  P/C 1.4449
+2026-12-17T18:42:02+00:00  SMH: greek fill gamma 59.6% / iv 100.0%
+2026-12-17T18:42:02+00:00  SMH: gamma recomputed from IV on 3,158/3,158 (feed zero 39% -> 0%)
+2026-12-17T18:42:03+00:00  SMH: 1,072 contracts -> SMH__090000.parquet
+2026-12-17T18:42:03+00:00  SMH: spot 464.27  netGEX(win) 0.08Bn  flip 460.5573  walls 475.0/450.0  positive  RR25 -0.04656 (STEEP)  P/C 0.8001
+2026-12-17T18:42:03+00:00  XLF: greek fill gamma 90.1% / iv 100.0%
+2026-12-17T18:42:03+00:00  XLF: gamma recomputed from IV on 1,062/1,062 (feed zero 9% -> 0%)
+2026-12-17T18:42:03+00:00  XLF: 590 contracts -> XLF__090000.parquet
+2026-12-17T18:42:03+00:00  XLF: spot 54.16  netGEX(win) -0.36Bn  flip 56.0009  walls 58.0/52.0  negative  RR25 -0.01995 (FLAT)  P/C 0.7407
+2026-12-17T18:42:03+00:00  GLD: greek fill gamma 56.1% / iv 100.0%
+2026-12-17T18:42:03+00:00  GLD: gamma recomputed from IV on 4,310/4,310 (feed zero 42% -> 0%)
+2026-12-17T18:42:04+00:00  GLD: 2,380 contracts -> GLD__090000.parquet
+2026-12-17T18:42:04+00:00  GLD: spot 339.46  netGEX(win) -0.14Bn  flip 342.4918  walls 353.0/335.0  negative  RR25 0.0032 (FLAT)  P/C 0.5225
+2026-12-17T18:42:04+00:00  TLT: greek fill gamma 82.9% / iv 100.0%
+2026-12-17T18:42:04+00:00  TLT: gamma recomputed from IV on 1,160/1,160 (feed zero 17% -> 0%)
+2026-12-17T18:42:04+00:00  TLT: 742 contracts -> TLT__090000.parquet
+2026-12-17T18:42:04+00:00  TLT: spot 80.70  netGEX(win) 0.34Bn  flip 79.7847  walls 82.0/79.0  positive  RR25 0.02174 (FLAT)  P/C 0.5386
+2026-12-17T18:42:04+00:00  appended 9 state row(s)
+2026-12-17T18:42:08+00:00  VIX: 20.50 (-13.8% 1d, -16.5% 20d)  VIX9D: 19.13  term contango(short-cheap)  VX 21.18/21.77 contango (basis +0.68) [tastytrade] -> vix_state.csv
+2026-12-17T18:42:08+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
