@@ -59,6 +59,7 @@ KNOWN_DEGRADED = {
 KNOWN_THIN = {
     "2026-10-06",   # GitHub's scheduler fired 2 in-session runs of 28
     "2026-10-07",   # 1 of 32; the relay (session_runner.py) went live that night
+    "2026-12-16",   # 4 of ~27: old PC (EMFSWINTER) lost its internet after 10:22 ET; not recoverable
 }
 
 results = []
