@@ -1,6 +1,6 @@
 {
   "generated_utc": "2026-12-21T12:23:57.302671+00:00",
-  "published_utc": "2026-12-21T21:06:51.084212+00:00",
+  "published_utc": "2026-12-22T00:08:01.717608+00:00",
   "SPY": {
     "spot": 727.39,
     "flip": 723.2123,
@@ -4501,18 +4501,18 @@
     "flows": {
       "charm_bp_day": 19.18,
       "vanna_bp_per_volpt": 18.2,
-      "charm_support_ratio": 1.041,
+      "charm_support_ratio": 1.045,
       "history_sessions": 20,
       "convention": "dealers long calls / short puts (assumed)"
     },
     "flow_intensity": {
       "session_date": "2026-12-18",
-      "score": 34.4,
+      "score": 35.5,
       "grade": "D",
       "label": "weak",
       "direction": "mixed",
       "charm_usd_day": 9862827461,
-      "charm_pct": 1.0,
+      "charm_pct": 3.1,
       "vanna_usd_per_volpt": 11070346745,
       "vol_gap_pts": -10.0,
       "vanna_potential_usd": -110703467451,
@@ -4542,10 +4542,10 @@
     },
     "sign_model": {
       "flip_naive": 7292.6747,
-      "flip_signed": 7287.394,
-      "delta_pts": -5.2808,
-      "delta_pct": -0.0723,
-      "delta_dm": -0.048,
+      "flip_signed": 7287.2255,
+      "delta_pts": -5.4492,
+      "delta_pct": -0.0746,
+      "delta_dm": -0.049,
       "regime_naive": "POS",
       "regime_signed": "POS",
       "agrees": true,
@@ -4574,25 +4574,25 @@
       "band_lo": 6998.6917,
       "band_hi": 7603.9683,
       "atm_iv": 0.1446,
-      "sessions_used": 58,
+      "sessions_used": 59,
       "support": [
         {
-          "strike": 7250.0,
-          "grade": "B",
-          "label": "solid",
-          "strength": "strong",
+          "strike": 7150.0,
+          "grade": "C",
+          "label": "moderate",
+          "strength": "steady",
           "wall": null,
-          "score": 70.1,
-          "dist_pct": -0.7,
-          "sigma": -0.17
+          "score": 46.8,
+          "dist_pct": -2.07,
+          "sigma": -0.5
         },
         {
           "strike": 7100.0,
-          "grade": "D",
-          "label": "weak",
-          "strength": "fresh",
+          "grade": "B",
+          "label": "solid",
+          "strength": "strong",
           "wall": "put_wall",
-          "score": 41.1,
+          "score": 66.1,
           "dist_pct": -2.76,
           "sigma": -0.67
         },
@@ -4624,17 +4624,17 @@
           "label": "weak",
           "strength": "fresh",
           "wall": null,
-          "score": 36.0,
+          "score": 33.5,
           "dist_pct": 2.04,
           "sigma": 0.49
         },
         {
           "strike": 7500.0,
-          "grade": "D",
-          "label": "weak",
-          "strength": "fresh",
+          "grade": "C",
+          "label": "moderate",
+          "strength": "steady",
           "wall": null,
-          "score": 39.4,
+          "score": 51.9,
           "dist_pct": 2.72,
           "sigma": 0.66
         }
@@ -4644,9 +4644,9 @@
   "live_utc": "2026-12-21T21:06:43+00:00",
   "market": {
     "flow_intensity": {
-      "score": 39.6,
-      "grade": "D",
-      "label": "weak",
+      "score": 40.0,
+      "grade": "C",
+      "label": "normal",
       "direction": "mixed",
       "symbols": [
         "SPX",

@@ -5037,3 +5037,34 @@ Trying to import the above resulted in these errors:
 2026-12-21T12:35:08+00:00  TLT: spot 80.34  netGEX 0.28Bn  flip 79.6256  walls 83.0/80.0  positive  [schwab]
 2026-12-21T12:35:08+00:00  appended 8 metric row(s) (Schwab)
 2026-12-21T12:35:08+00:00  === schwab_daily done  ok=8  skipped=0  failed=1
+2026-12-21T13:02:15+00:00  === schwab_daily start session=2026-12-18 symbols=SPX  (dry run)
+2026-12-21T13:02:15+00:00  SPX: vintage check PASS -- <=30DTE OI 7,193,225; 1.13x 2026-12-17T12:00:05.122053+00:00 over 18 shared expiries [vs pull schwab_chains_20261216.json]
+2026-12-21T13:02:15+00:00  SPX: spot 7294.7850 from Schwab is -0.09% off the 2026-12-18 close 7301.3300 (official_close) -- using the close
+2026-12-21T13:02:15+00:00  SPX: feed gamma full precision (3% on 0.001 grid, zero 0%) -- kept as served
+2026-12-21T13:02:15+00:00  SPX: 11,438 contracts (Schwab, dry run, not written)
+2026-12-21T13:02:15+00:00  SPX: 11,438 contracts <= 30 DTE vs trailing median 12,103 (95% of normal)
+2026-12-21T13:02:15+00:00  SPX: OI zero near-ATM -- ITM 832/3763 (22%), OTM 238/3763 (6%), traded-but-zero 0
+2026-12-21T13:02:15+00:00  SPX: spot 7,301.33  netGEX 21.50Bn  flip 7292.674  walls 7400.0/7100.0  positive  [schwab]
+2026-12-21T13:02:15+00:00  1 row(s) would be written (dry run, nothing appended)
+2026-12-21T13:02:15+00:00  === schwab_daily done  ok=1  skipped=0  failed=0  (dry run)
+2026-12-21T13:02:26+00:00  === schwab_daily start session=2026-12-18 symbols=SPX
+2026-12-21T13:02:26+00:00  SPX: vintage check PASS -- <=30DTE OI 7,193,225; 1.13x 2026-12-17T12:00:05.122053+00:00 over 18 shared expiries [vs pull schwab_chains_20261216.json]
+2026-12-21T13:02:26+00:00  SPX: spot 7294.7850 from Schwab is -0.09% off the 2026-12-18 close 7301.3300 (official_close) -- using the close
+2026-12-21T13:02:26+00:00  SPX: feed gamma full precision (3% on 0.001 grid, zero 0%) -- kept as served
+2026-12-21T13:02:26+00:00  SPX: 11,438 contracts (Schwab) -> SPX.parquet
+2026-12-21T13:02:26+00:00  SPX: 11,438 contracts <= 30 DTE vs trailing median 12,103 (95% of normal)
+2026-12-21T13:02:26+00:00  SPX: OI zero near-ATM -- ITM 832/3763 (22%), OTM 238/3763 (6%), traded-but-zero 0
+2026-12-21T13:02:26+00:00  SPX: spot 7,301.33  netGEX 21.50Bn  flip 7292.6747  walls 7400.0/7100.0  positive  [schwab]
+2026-12-21T13:02:26+00:00  appended 1 metric row(s) (Schwab)
+2026-12-21T13:02:26+00:00  === schwab_daily done  ok=1  skipped=0  failed=0
+2026-12-21T23:56:39+00:00  === schwab_daily start session=2026-12-18 symbols=SPX  (dry run)
+2026-12-21T23:56:39+00:00  SPX: session 2026-12-18 already captured, skipping
+2026-12-21T23:56:39+00:00  === schwab_daily done  ok=0  skipped=1  failed=0  (dry run)
+2026-12-22T00:05:01+00:00  SPX: feed gamma full precision (4% on 0.001 grid, zero 0%) -- kept as served
+2026-12-22T00:05:01+00:00  SPX: 10,902 contracts (Schwab) -> SPX.parquet
+2026-12-22T00:05:01+00:00  SPX: 10,902 contracts <= 30 DTE vs trailing median 12,211 (89% of normal)
+2026-12-22T00:05:01+00:00  SPX: OI zero near-ATM -- ITM 861/3913 (22%), OTM 172/3913 (4%), traded-but-zero 0
+2026-12-22T00:05:53+00:00  SPX: feed gamma full precision (4% on 0.001 grid, zero 0%) -- kept as served
+2026-12-22T00:05:53+00:00  SPX: 10,902 contracts (Schwab) -> SPX.parquet
+2026-12-22T00:05:53+00:00  SPX: 10,902 contracts <= 30 DTE vs trailing median 12,211 (89% of normal)
+2026-12-22T00:05:53+00:00  SPX: OI zero near-ATM -- ITM 861/3913 (22%), OTM 172/3913 (4%), traded-but-zero 0
