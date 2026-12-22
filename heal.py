@@ -91,7 +91,31 @@ def integrity(label):
     for l in fails:
         say("  " + l[:200])
     say("  " + (tail[-1].strip() if tail else out.strip().splitlines()[-1] if out.strip() else "no output"))
-    return fails
+    return fails + quality()
+
+
+FLAGS = ("_GEX_PREFLIGHT_ATTENTION.txt", "_GEX_PUSH_BLOCKED.txt", "_GEX_FEED_STALE.txt")
+
+
+def quality():
+    """check_quality.py failures plus any flag the capture jobs left behind."""
+    out = []
+    if os.path.exists(os.path.join(HERE, "check_quality.py")):
+        rc, text = run_py("check_quality.py")
+        out = [l.strip() for l in text.splitlines() if "[FAIL]" in l]
+        if rc and not out:
+            out = ["check_quality.py did not finish: " + (text.strip().splitlines() or ["no output"])[-1]]
+        for l in out:
+            say("  " + l[:200])
+        tail = [l for l in text.splitlines() if l.startswith("quality:")]
+        if tail:
+            say("  " + tail[-1])
+    for f in FLAGS:
+        p = os.path.join(HERE, f)
+        if os.path.exists(p):
+            with open(p, encoding="utf-8", errors="replace") as fh:
+                out.append(f"{f}: {fh.read().strip()[:180]}")
+    return out
 
 
 # ------------------------------------------------------------------------- 2
@@ -167,15 +191,18 @@ def _first_chain(session_next, symbol):
     if not os.path.isdir(folder):
         return None
     files = sorted((f for f in os.listdir(folder) if f.startswith(symbol + "__") and f.endswith(".parquet")),
-                   key=lambda f: os.path.getmtime(os.path.join(folder, f)))
+                   )
+    # Order by the chain's own capture time. File times are the clone time on a
+    # freshly cloned PC, which made "first chain of the day" an arbitrary one.
+    best = None
     for f in files:
         try:
             df = pd.read_parquet(os.path.join(folder, f))
         except Exception:
             continue
-        if len(df) >= MIN_ROWS:
-            return df
-    return None
+        if len(df) >= MIN_ROWS and (best is None or str(df["capture_ts"].iloc[0]) < best[0]):
+            best = (str(df["capture_ts"].iloc[0]), df)
+    return best[1] if best else None
 
 
 def _payload(df):

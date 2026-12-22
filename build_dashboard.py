@@ -82,6 +82,18 @@ def latest_raw(histdir, symbol):
     return pd.read_csv(path)
 
 
+def raw_for_session(histdir, symbol, session):
+    """The stored chain of exactly this session, or None. Anything that WRITES a
+    per-session metric must use this: latest_raw() returned the 12-16 book for
+    the 12-17 SPX row, and its flow numbers were filed under 12-17 (2026-12-18)."""
+    base = os.path.join(histdir, "raw", str(session), symbol)
+    if os.path.exists(base + ".parquet"):
+        return pd.read_parquet(base + ".parquet")
+    if os.path.exists(base + ".csv.gz"):
+        return pd.read_csv(base + ".csv.gz")
+    return None
+
+
 def strike_view(raw, row, max_dte=30, plot_window=0.10, grid_window=0.15,
                 wall_exclude=0.004, bin_size=None):
     """Everything both the PNG and the inline bars need, computed once."""
@@ -927,6 +939,18 @@ def build_latest_json(histdir, docsdir):
         # Additive vol fields (vol_metrics.py). A failure here must never
         # cost the agent its walls and flip, so it is contained per symbol.
         sym = str(row["symbol"])
+        session = str(row.get("session_date", ""))
+        try:
+            own_raw = raw_for_session(histdir, sym, session)
+        except Exception as ex:                     # pragma: no cover
+            own_raw = None
+            print(f"latest.json: {sym} chain for {session} unreadable ({ex})")
+        # Vol, surface and flows below fall back to the newest stored book when
+        # this session has none; say so rather than let it pass as current.
+        output[sym]["chain_is_session"] = own_raw is not None
+        if own_raw is None:
+            print(f"latest.json: {sym} has no stored chain for {session} -- "
+                  f"flow intensity and sign model skipped, vol fields use an older book")
         try:
             raw = latest_raw(histdir, sym)
             if raw is not None:
@@ -956,7 +980,7 @@ def build_latest_json(histdir, docsdir):
         # Flow intensity: today's vanna/charm flows ranked against their own
         # history (flow_intensity.py), 0-100 and A-F. Information only.
         try:
-            raw = latest_raw(histdir, sym)
+            raw = own_raw
             if raw is not None:
                 intensity = fi.block(histdir, raw, sym, str(row.get("session_date", "")), df)
                 if intensity is not None:
@@ -969,7 +993,7 @@ def build_latest_json(histdir, docsdir):
         # convention. The gap between the two flips measures how much of the
         # regime call rests on that convention. Information only.
         try:
-            raw = latest_raw(histdir, sym) if ds is not None else None
+            raw = own_raw if ds is not None else None
             if raw is not None:
                 sign_model = ds.block(
                     histdir, raw, sym, str(row.get("session_date", "")), df)
