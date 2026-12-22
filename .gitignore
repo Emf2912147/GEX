@@ -110,3 +110,19 @@ Perplex/
 /_tickers.txt
 /*_log.txt
 /*.log
+_stray_packages_2026-12-19/
+
+# Local secrets / stray copies at repo root -- never commit (added 2026-12-21)
+/.schwab_env
+/.schwab_tokens.json
+/.tastytrade_env
+/.rader_session
+/.robinhood_spx_instruments.json
+/notify.json
+/local.json
+/last-run.txt
+/manual-test-*
+/*-slot.json
+/net_watchdog*
+/mi6_v2.py
+/test_mi6_v2.py
