@@ -334,7 +334,9 @@ def oi_integrity(spot, options, today=None):
     near = [o for o, _ in sorted(same, key=lambda x: abs(x[1] - spot))[:NEAR_CONTRACTS_N]]
     zero_live = sum(1 for o in near
                     if (o.get("bid") or 0) > 0 and (o.get("ask") or 0) > 0
-                    and float(o.get("open_interest") or 0) == 0)
+                    and float(o.get("open_interest") or 0) == 0
+                    # tastytrade also says 0: a newly listed strike, not Schwab's fault
+                    and not o.get("oi_confirmed"))
     return zero_live, len(near)
 
 

@@ -54,3 +54,43 @@ def test_missing_names_are_asked_for_again(monkeypatch):
     got, missing = se.fetch_all(["A", "B", "GONE"], fetcher)
     assert asked == [["A", "B", "GONE"], ["B", "GONE"], ["GONE"]]
     assert sorted(got) == ["A", "B"] and missing == ["GONE"]
+
+
+def option(sym, oi):
+    return {"option": sym, "open_interest": oi, "bid": 1, "ask": 2}
+
+
+def chain():
+    from datetime import date, timedelta
+    opts = [option("AAA270115C00100000", 0), option("AAA270115P00100000", 50),
+            option("AAA270115C00150000", 7), option("AAA270618C00100000", 9)]
+    return {"AAA": {"data": {"current_price": 100.0, "options": opts}}}, date(2026, 12, 22)
+
+
+def test_only_near_contracts_are_requested():
+    c, today = chain()
+    assert set(se.wanted_contracts(c, today)["AAA"]) == {"270115C00100000", "270115P00100000"}
+
+
+def test_zeroed_open_interest_is_filled_only_when_the_sources_agree():
+    c, today = chain()
+    want = se.wanted_contracts(c, today)
+    good = {"AAA": {"270115C00100000": 400.0, "270115P00100000": 50.0}}
+    assert se.apply_oi(want, {"AAA": {"270115C00100000": 400.0, "270115P00100000": 60.0}}) == (0, 0.0)
+    assert c["AAA"]["data"]["options"][0]["open_interest"] == 0
+    assert se.apply_oi(want, good) == (2, 1.0)
+    assert [o["open_interest"] for o in c["AAA"]["data"]["options"]] == [400.0, 50.0, 7, 9]
+
+
+def test_a_zero_confirmed_by_tastytrade_is_not_treated_as_a_fault():
+    c, today = chain()
+    d = c["AAA"]["data"]
+    import sector_technicals as st
+    assert st.oi_integrity(100.0, d["options"], today=today)[0] == 1
+    se.apply_oi(se.wanted_contracts(c, today), {"AAA": {"270115C00100000": 0.0, "270115P00100000": 50.0}})
+    assert st.oi_integrity(100.0, d["options"], today=today)[0] == 0
+
+
+def test_page_date_needs_no_linux_only_codes():
+    src = open("build_sector_monitor.py", encoding="utf-8").read()
+    assert 'strftime("%a %b %-d' not in src

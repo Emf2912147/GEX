@@ -95,7 +95,8 @@ def et(ts):
         local = cal.et_wall_clock(ts.to_pydatetime())
     except Exception:
         local = (ts - pd.Timedelta(hours=4)).to_pydatetime()
-    return local.strftime("%a %b %-d, %-I:%M %p ET")
+    # no %-d / %-I: those are Linux only, and the page is now built on Windows
+    return f"{local:%a %b} {local.day}, {local.hour % 12 or 12}:{local:%M %p} ET"
 
 
 def grade_badge(r):

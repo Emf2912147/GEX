@@ -38,7 +38,10 @@ FLAG = os.path.join(HERE, "_GEX_SECTOR_ATTENTION.txt")
 LOG = os.path.join(HERE, "sector_evening_log.txt")
 CONTAINER = "gex-trading-agent"
 MIN_CHAINS = 0.85     # share of names that must return a chain
-MIN_USABLE = 0.50     # share of names whose open interest must survive the checks
+MIN_USABLE = 0.25     # below this the open interest is no better than GitHub's price-only copy
+OI_BAND = 0.15        # tastytrade open interest is fetched for strikes this close to spot
+OI_MAX_DTE = 30       # plus the monthly used for the liquidity read
+MIN_AGREE = 0.80      # tastytrade must match Schwab on contracts where Schwab has a figure
 AFTER_CLOSE = timedelta(minutes=45)
 PATHS = ["history/sector", "docs/sector.html"]
 
@@ -120,6 +123,96 @@ def fetch_all(tickers, fetcher=fetch, passes=3, pause=60):
     return got, todo
 
 
+def wanted_contracts(chains, today):
+    """{ticker: {(yymmdd + C/P + strike): option}} for the contracts the figures rest on."""
+    import sector_technicals as st
+    out = {}
+    for t, c in chains.items():
+        d = c.get("data") or {}
+        spot = d.get("current_price")
+        rows = [(o, st.parse_option(o)) for o in d.get("options") or []]
+        rows = [(o, p) for o, p in rows if p]
+        if not spot or not rows:
+            continue
+        monthly = st.pick_expiry({p[0] for _, p in rows}, today)
+        out[t] = {o["option"][-15:]: o for o, (exp, k) in rows
+                  if abs(k / spot - 1) <= OI_BAND
+                  and (0 <= (exp - today).days <= OI_MAX_DTE or exp == monthly)}
+    return out
+
+
+def apply_oi(want, oi):
+    """Write tastytrade's figures over Schwab's. oi = {ticker: {key: number}}.
+    Returns (patched, agreement) and changes nothing if the two sources disagree."""
+    pairs = [(o, oi[t][k]) for t, m in want.items() for k, o in m.items() if k in oi.get(t, {})]
+    both = [(o["open_interest"], v) for o, v in pairs if o["open_interest"] > 0]
+    agree = sum(1 for a, b in both if a == b) / len(both) if both else 0.0
+    if agree < MIN_AGREE:
+        return 0, agree
+    for o, v in pairs:
+        o["open_interest"] = float(v)
+        o["oi_confirmed"] = True        # so sector_technicals trusts a real zero
+    return len(pairs), agree
+
+
+def patch_oi(chains):
+    """Fill Schwab's zeroed open interest from tastytrade. Never fatal.
+
+    Measured 2026-12-22 on 121 names within 15% of spot: Schwab read 0 on 71% of
+    in-the-money contracts against 44% out of the money, the fault first seen on the
+    ETFs in November, which left half the names without usable figures."""
+    try:
+        import tastytrade_oi as tt
+    except Exception as e:
+        say(f"tastytrade not available ({type(e).__name__}) -- Schwab's open interest stands")
+        return
+    had_flag = os.path.exists(tt.FLAG)
+    try:
+        want = wanted_contracts(chains, mc.et_wall_clock(datetime.now(timezone.utc)).date())
+        access = tt.get_access_token(*tt.load_env())
+        streamers, failed = {}, []
+        for t, m in want.items():
+            try:
+                listed = tt.get_streamer_symbols(access, t.replace(".", "%2F"))
+            except SystemExit:
+                failed.append(t)
+                continue
+            for occ, s in listed.items():
+                # a root ending in a digit is an adjusted contract, not this one
+                if occ[-15:] in m and not occ[:-15].strip()[-1:].isdigit():
+                    streamers[s] = (t, occ[-15:])
+        if failed:
+            say(f"   tastytrade lists no chain for {','.join(failed)}")
+        if not streamers:
+            say("tastytrade returned no contracts -- Schwab's open interest stands")
+            return
+        channels = -(-len(streamers) // tt.DXLinkCollector.MAX_ITEMS_PER_CHANNEL)
+        say(f"filling open interest from tastytrade: {len(streamers):,} contracts "
+            f"(about {round(1.5 * channels) + 1} minutes)")
+
+        def new_collector(symbols):
+            token, url = tt.get_dxlink_token(access)
+            return tt.DXLinkCollector(url, token, symbols)
+
+        got = tt.collect_all(new_collector, list(streamers), 90 * channels, attempts=2)
+        oi = {}
+        for s, rec in got.items():
+            try:
+                v = float(rec.get("openInterest"))
+            except (TypeError, ValueError):
+                continue
+            if s in streamers and v == v and 0 <= v < float("inf"):
+                t, key = streamers[s]
+                oi.setdefault(t, {})[key] = v
+        n, agree = apply_oi(want, oi)
+        say(f"open interest: {n:,} contracts from tastytrade; it matches Schwab on {agree:.0%} "
+            f"of those where Schwab has a figure" + ("" if n else " -- too low, NOT applied"))
+        if not had_flag and os.path.exists(tt.FLAG):
+            os.remove(tt.FLAG)          # one name without a chain is not an outage
+    except (Exception, SystemExit) as e:
+        say(f"tastytrade step failed ({type(e).__name__}: {e}) -- Schwab's open interest stands")
+
+
 def usable(chains):
     """(names whose open interest passes sector_technicals' own check, withheld names)."""
     import sector_technicals as st
@@ -165,6 +258,8 @@ def main(argv=None):
         if len(chains) < MIN_CHAINS * len(tickers):
             raise Stop(f"only {len(chains)} of {len(tickers)} option chains arrived "
                        f"(Schwab login or Docker?) -- nothing written")
+        say(f"open interest from Schwab alone is usable on {len(usable(chains)[0])} of {len(chains)} names")
+        patch_oi(chains)
         good, held = usable(chains)
         say(f"chains {len(chains)}/{len(tickers)}; open interest usable on {len(good)}, withheld on {len(held)}"
             + (f"; missing {','.join(missing)}" if missing else ""))
