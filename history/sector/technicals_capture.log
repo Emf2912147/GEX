@@ -1563,3 +1563,10 @@
 2026-12-23T00:45:39.801452+00:00Z  VYLR: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
 2026-12-23T00:45:39.813809+00:00Z  STZ: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
 2026-12-23T00:45:39.871225+00:00Z  === technicals capture done: 121/121 names captured, 102 with options data ===
+2026-12-23T23:48:03.395414+00:00Z  --chains C:\Users\EMFS\GEX\sector_chains.json: 121 pre-fetched chains (fetched 2026-12-23T23:40:00.341207+00:00)
+2026-12-23T23:48:03.405437+00:00Z  universe: 121 names from fundamentals 2026-12-19
+2026-12-23T23:48:03.405713+00:00Z  === technicals capture start (121 names) ===
+2026-12-23T23:48:07.789495+00:00Z  yfinance batch 1: 100/100 with history
+2026-12-23T23:48:08.681359+00:00Z  yfinance batch 2: 24/25 with history
+2026-12-23T23:48:08.681743+00:00Z  no usable history for 1 names -- ['VYLR']
+2026-12-23T23:48:10.547956+00:00Z  === technicals capture done: 121/121 names captured, 121 with options data ===
