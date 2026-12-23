@@ -1537,3 +1537,29 @@
 2026-12-22T11:41:22.064704+00:00Z  no usable history for 1 names -- ['VYLR']
 2026-12-22T11:41:22.065175+00:00Z  === technicals capture done: 121/121 names captured, 0 with options data ===
 2026-12-22T11:41:22.065213+00:00Z  === WARNING: NOT ONE name has options data -- the chain source is unusable this run, the rows are price-only ===
+2026-12-23T00:45:30.637608+00:00Z  --chains C:\Users\EMFS\GEX\sector_chains.json: 121 pre-fetched chains (fetched 2026-12-23T00:38:15.548904+00:00)
+2026-12-23T00:45:30.647218+00:00Z  universe: 121 names from fundamentals 2026-12-19
+2026-12-23T00:45:30.647502+00:00Z  === technicals capture start (121 names) ===
+2026-12-23T00:45:37.090350+00:00Z  yfinance batch 1: 100/100 with history
+2026-12-23T00:45:37.863643+00:00Z  yfinance batch 2: 24/25 with history
+2026-12-23T00:45:37.864015+00:00Z  no usable history for 1 names -- ['VYLR']
+2026-12-23T00:45:38.448617+00:00Z  BLK: 8/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.487268+00:00Z  SPGI: 8/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.499327+00:00Z  PGR: 5/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.521443+00:00Z  CME: 6/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.552429+00:00Z  ICE: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.603722+00:00Z  PNC: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.648023+00:00Z  KKR: 6/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.780245+00:00Z  GILD: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.843719+00:00Z  VRTX: 6/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.981355+00:00Z  BSX: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:38.994041+00:00Z  CAH: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.409273+00:00Z  ADI: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.446566+00:00Z  STX: 7/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.665795+00:00Z  MDLZ: 5/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.689841+00:00Z  KMB: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.735594+00:00Z  DG: 7/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.755549+00:00Z  DLTR: 7/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.801452+00:00Z  VYLR: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.813809+00:00Z  STZ: 4/10 near-ATM contracts have a live market and zero OI -- OI untrusted, withholding atm_oi and net_gex_musd, gamma_flip, call_wall, put_wall, wall_fallback
+2026-12-23T00:45:39.871225+00:00Z  === technicals capture done: 121/121 names captured, 102 with options data ===
