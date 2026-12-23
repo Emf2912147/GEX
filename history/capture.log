@@ -5145,3 +5145,66 @@ Trying to import the above resulted in these errors:
 2026-12-22T12:11:23+00:00  TLT: spot 79.98  netGEX 0.16Bn  flip 79.6021  walls 83.0/79.0  positive  [schwab]
 2026-12-22T12:11:23+00:00  appended 9 metric row(s) (Schwab)
 2026-12-22T12:11:23+00:00  === schwab_daily done  ok=9  skipped=0  failed=0
+2026-12-23T12:00:51+00:00  === schwab_daily start session=2026-12-22 symbols=SPX SPY QQQ IWM XLK SMH XLF GLD TLT
+2026-12-23T12:00:51+00:00  tastytrade-oi fetch failed (2) -- skipping the OI patch for SPY, QQQ, IWM, XLK, SMH, XLF, GLD, TLT, Schwab's own OI stands
+2026-12-23T12:00:51+00:00  SPX: INCOMPLETE PULL, refused -- 2027-01-20: 0 contracts vs 604 before
+2026-12-23T12:00:52+00:00  SPY: vintage check PASS -- <=30DTE OI 7,240,397; 1.10x 2026-12-22T12:00:08.959237+00:00 over 10 shared expiries, 3,913,661 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:52+00:00  SPY: spot 729.5600 from Schwab is +0.12% off the 2026-12-22 close 728.7000 (official_close) -- using the close
+2026-12-23T12:00:52+00:00  SPY: gamma recomputed from IV on 5,890/6,212 contracts (feed gamma distinct values 76, zero 50% -> 5%)
+2026-12-23T12:00:52+00:00  SPY: 6,212 contracts (Schwab) -> SPY.parquet
+2026-12-23T12:00:52+00:00  SPY: 4,238 contracts <= 30 DTE vs trailing median 4,555 (93% of normal)
+2026-12-23T12:00:52+00:00  SPY: OI zero near-ATM -- ITM 513/1281 (40%), OTM 139/1281 (11%), traded-but-zero 0
+2026-12-23T12:00:52+00:00  SPY: spot 728.70  netGEX 4.13Bn  flip 725.3747  walls 750.0/720.0  positive  [schwab]
+2026-12-23T12:00:52+00:00  QQQ: vintage check PASS -- <=30DTE OI 4,855,226; 1.05x 2026-12-22T12:00:08.959237+00:00 over 10 shared expiries, 3,024,415 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:52+00:00  QQQ: spot 668.7800 from Schwab is -0.06% off the 2026-12-22 close 669.1900 (official_close) -- using the close
+2026-12-23T12:00:52+00:00  QQQ: gamma recomputed from IV on 5,780/6,102 contracts (feed gamma distinct values 60, zero 48% -> 5%)
+2026-12-23T12:00:52+00:00  QQQ: 6,102 contracts (Schwab) -> QQQ.parquet
+2026-12-23T12:00:52+00:00  QQQ: 4,252 contracts <= 30 DTE vs trailing median 4,868 (87% of normal)
+2026-12-23T12:00:52+00:00  QQQ: OI zero near-ATM -- ITM 467/1192 (39%), OTM 132/1192 (11%), traded-but-zero 0
+2026-12-23T12:00:52+00:00  QQQ: spot 669.19  netGEX 0.63Bn  flip 667.6991  walls 680.0/660.0  positive  [schwab]
+2026-12-23T12:00:52+00:00  IWM: vintage check PASS -- <=30DTE OI 2,874,453; 1.06x 2026-12-22T12:00:08.959237+00:00 over 10 shared expiries, 1,612,296 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:52+00:00  IWM: spot 266.1100 from Schwab is +0.20% off the 2026-12-22 close 265.5800 (official_close) -- using the close
+2026-12-23T12:00:52+00:00  IWM: gamma recomputed from IV on 3,508/3,674 contracts (feed gamma distinct values 110, zero 49% -> 5%)
+2026-12-23T12:00:52+00:00  IWM: 3,674 contracts (Schwab) -> IWM.parquet
+2026-12-23T12:00:52+00:00  IWM: 2,502 contracts <= 30 DTE vs trailing median 2,369 (106% of normal)
+2026-12-23T12:00:52+00:00  IWM: OI zero near-ATM -- ITM 288/573 (50%), OTM 112/573 (20%), traded-but-zero 0  <-- OI SUSPECT, net gex understated
+2026-12-23T12:00:52+00:00  IWM: spot 265.58  netGEX -1.23Bn  flip 271.1988  walls 267.0/260.0  negative  [schwab]
+2026-12-23T12:00:52+00:00  XLK: vintage check PASS -- <=30DTE OI 232,911; 1.00x 2026-12-22T12:00:08.959237+00:00 over 4 shared expiries, 113,620 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:52+00:00  XLK: spot 164.4600 from Schwab is -0.17% off the 2026-12-22 close 164.7400 (official_close) -- using the close
+2026-12-23T12:00:52+00:00  XLK: gamma recomputed from IV on 1,276/1,276 contracts (feed gamma distinct values 77, zero 12% -> 0%)
+2026-12-23T12:00:52+00:00  XLK: 1,276 contracts (Schwab) -> XLK.parquet
+2026-12-23T12:00:52+00:00  XLK: 700 contracts <= 30 DTE vs trailing median 712 (98% of normal)
+2026-12-23T12:00:52+00:00  XLK: OI zero near-ATM -- ITM 41/148 (28%), OTM 1/148 (1%), traded-but-zero 0
+2026-12-23T12:00:52+00:00  XLK: spot 164.74  netGEX -0.00Bn  flip 165.387  walls 166.0/150.0  negative  [schwab]
+2026-12-23T12:00:52+00:00  SMH: vintage check PASS -- <=30DTE OI 1,011,555; 1.02x 2026-12-22T12:00:08.959237+00:00 over 9 shared expiries, 408,758 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:52+00:00  SMH: spot 440.0600 from Schwab is -0.85% off the 2026-12-22 close 443.8500 (official_close) -- using the close
+2026-12-23T12:00:52+00:00  SMH: gamma recomputed from IV on 3,092/3,212 contracts (feed gamma distinct values 42, zero 43% -> 4%)
+2026-12-23T12:00:52+00:00  SMH: 3,212 contracts (Schwab) -> SMH.parquet
+2026-12-23T12:00:52+00:00  SMH: 2,204 contracts <= 30 DTE vs trailing median 2,182 (101% of normal)
+2026-12-23T12:00:52+00:00  SMH: OI zero near-ATM -- ITM 80/310 (26%), OTM 41/310 (13%), traded-but-zero 0
+2026-12-23T12:00:52+00:00  SMH: spot 443.85  netGEX -0.12Bn  flip 458.0488  walls 460.0/400.0  negative  [schwab]
+2026-12-23T12:00:52+00:00  XLF: vintage check PASS -- <=30DTE OI 2,110,531; 1.01x 2026-12-22T12:00:08.959237+00:00 over 9 shared expiries, 1,085,213 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:52+00:00  XLF: spot 55.4600 from Schwab is +0.38% off the 2026-12-22 close 55.2500 (official_close) -- using the close
+2026-12-23T12:00:52+00:00  XLF: gamma recomputed from IV on 1,100/1,142 contracts (feed gamma distinct values 231, zero 10% -> 4%)
+2026-12-23T12:00:52+00:00  XLF: 1,142 contracts (Schwab) -> XLF.parquet
+2026-12-23T12:00:52+00:00  XLF: 838 contracts <= 30 DTE vs trailing median 820 (102% of normal)
+2026-12-23T12:00:52+00:00  XLF: OI zero near-ATM -- ITM 99/195 (51%), OTM 49/195 (25%), traded-but-zero 0  <-- OI SUSPECT, net gex understated
+2026-12-23T12:00:52+00:00  XLF: spot 55.25  netGEX -0.14Bn  flip 57.1574  walls 60.0/54.5  negative  [schwab]
+2026-12-23T12:00:53+00:00  GLD: vintage check PASS -- <=30DTE OI 2,053,018; 1.04x 2026-12-22T12:00:08.959237+00:00 over 11 shared expiries, 644,823 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:53+00:00  GLD: gamma recomputed from IV on 3,758/3,952 contracts (feed gamma distinct values 68, zero 42% -> 5%)
+2026-12-23T12:00:53+00:00  GLD: 3,952 contracts (Schwab) -> GLD.parquet
+2026-12-23T12:00:53+00:00  GLD: 3,066 contracts <= 30 DTE vs trailing median 3,286 (93% of normal)
+2026-12-23T12:00:53+00:00  GLD: OI zero near-ATM -- ITM 254/658 (39%), OTM 69/658 (10%), traded-but-zero 0
+2026-12-23T12:00:53+00:00  GLD: spot 329.68  netGEX -0.34Bn  flip 335.9409  walls 340.0/320.0  negative  [schwab]
+2026-12-23T12:00:53+00:00  TLT: vintage check PASS -- <=30DTE OI 3,477,353; 1.00x 2026-12-22T12:00:08.959237+00:00 over 9 shared expiries, 2,899,773 OI rolled off since [vs pull schwab_chains_20261221.json]
+2026-12-23T12:00:53+00:00  TLT: spot 79.7900 from Schwab is -0.11% off the 2026-12-22 close 79.8800 (official_close) -- using the close
+2026-12-23T12:00:53+00:00  TLT: gamma recomputed from IV on 1,200/1,236 contracts (feed gamma distinct values 208, zero 18% -> 3%)
+2026-12-23T12:00:53+00:00  TLT: 1,236 contracts (Schwab) -> TLT.parquet
+2026-12-23T12:00:53+00:00  TLT: 896 contracts <= 30 DTE vs trailing median 864 (104% of normal)
+2026-12-23T12:00:53+00:00  TLT: OI zero near-ATM -- ITM 135/246 (55%), OTM 58/246 (24%), traded-but-zero 0  <-- OI SUSPECT, net gex understated
+2026-12-23T12:00:53+00:00  TLT: spot 79.88  netGEX 0.10Bn  flip 79.6962  walls 83.0/79.0  positive  [schwab]
+2026-12-23T12:00:53+00:00  appended 8 metric row(s) (Schwab)
+2026-12-23T12:00:53+00:00  === schwab_daily done  ok=8  skipped=0  failed=1
+2026-12-23T12:00:54+00:00  === schwab_daily start session=2026-12-22 symbols=SPX
+2026-12-23T12:00:55+00:00  SPX: INCOMPLETE PULL, refused -- 2027-01-20: 0 contracts vs 604 before
+2026-12-23T12:00:55+00:00  === schwab_daily done  ok=0  skipped=0  failed=1
