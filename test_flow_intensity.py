@@ -259,3 +259,15 @@ def test_stored_history_file_is_well_formed():
         pytest.skip("no stored history")
     assert list(h.columns) == fi.COLUMNS
     assert not h.duplicated(["session_date", "symbol"]).any()
+
+
+def test_long_dated_file_is_the_next_trading_mornings(tmp_path):
+    root = tmp_path / "long_oi_local"
+    for d in ("2026-12-23", "2026-12-24"):
+        (root / d).mkdir(parents=True)
+        (root / d / "SPX.csv").write_text("x")
+    f = lambda s: fi.long_oi_path(str(tmp_path), s, "SPX")
+    assert "2026-12-23" in f("2026-12-22")
+    assert "2026-12-24" in f("2026-12-23")
+    assert "2026-12-24" in f("2026-12-24")          # Monday's file not there yet: older one
+    assert f("2026-12-18") is None

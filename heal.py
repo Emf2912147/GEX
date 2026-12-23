@@ -343,7 +343,7 @@ def step_flow(apply, stamp):
         # early raw folders are named by CAPTURE date, not session, so a folder name is
         # only trusted as a session when a daily row for that symbol carries the same date
         missing = [s for s in syms if (s, sess) not in have and (s, sess) in daily and s in flow_syms]
-        has_long = os.path.isdir(os.path.join(HIST, "long_oi_local", sess)) and any(x in daily for x in [(q, sess) for q in syms])
+        has_long = any(fi.long_oi_path(HIST, sess, q) for q in syms) and any(x in daily for x in [(q, sess) for q in syms])
         if (missing or has_long) and sess >= recent:
             sessions.append((sess, missing, has_long))
         elif missing:

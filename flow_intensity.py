@@ -206,15 +206,33 @@ def two_month_flows(raw: pd.DataFrame, symbol: str, front: date, nxt: date) -> d
     }
 
 
+def long_oi_path(histdir: str, session: str, symbol: str) -> str | None:
+    """The long-dated file that belongs to `session`.
+
+    Folders carry the DOWNLOAD date, and open interest downloaded on a morning is
+    the settled book of the session before. So a session's own file sits in the
+    next trading day's folder. Until 2026-12-23 the session's own date was looked
+    up instead, one book too old. That older file is still the fallback, for the
+    minutes before the new one exists or a morning the download failed."""
+    d = date.fromisoformat(str(session)) + timedelta(days=1)
+    while not mc.is_trading_day(d):
+        d += timedelta(days=1)
+    for folder in (d.isoformat(), str(session)):
+        p = os.path.join(histdir, "long_oi_local", folder, f"{symbol.upper()}.csv")
+        if os.path.exists(p):
+            return p
+    return None
+
+
 def _merge_long_oi(raw: pd.DataFrame, symbol: str, session: str, histdir: str) -> pd.DataFrame:
-    """Add the beyond-30-DTE contracts from history/long_oi_local/<session>/<symbol>.csv
+    """Add the beyond-30-DTE contracts from history/long_oi_local (see long_oi_path)
     (tastytrade_long_oi.py, local only) that the stored chain does not reach, so the
     flow window really spans HORIZON_DTE days. Added 2026-12-12: since the Cboe feed was
     dropped (2026-11-23) the SPX chain stopped at ~29 DTE and every SPX flow reading
     left out the next monthly, understating it ~2-4x against the older readings.
     No file (older sessions, step failed) = the chain unchanged."""
-    path = os.path.join(histdir, "long_oi_local", session, f"{symbol.upper()}.csv")
-    if not os.path.exists(path) or raw.empty:
+    path = long_oi_path(histdir, session, symbol)
+    if path is None or raw.empty:
         return raw
     try:
         lo = pd.read_csv(path)
