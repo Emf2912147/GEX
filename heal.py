@@ -94,7 +94,8 @@ def integrity(label):
     return fails + quality()
 
 
-FLAGS = ("_GEX_PREFLIGHT_ATTENTION.txt", "_GEX_PUSH_BLOCKED.txt", "_GEX_FEED_STALE.txt")
+FLAGS = ("_GEX_PREFLIGHT_ATTENTION.txt", "_GEX_PUSH_BLOCKED.txt", "_GEX_FEED_STALE.txt",
+         "_GEX_SECTOR_ATTENTION.txt")
 
 
 def quality():

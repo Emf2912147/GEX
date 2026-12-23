@@ -226,6 +226,12 @@ def gex_from_payload(payload, spot, options_today=None):
         import gamma_exposure as gx
         df, _, _ = gx.parse_chain(payload)
         df = gx.normalize_iv(df, quiet=True)
+        # Schwab rounds gamma to 3 decimals, which zeroes or distorts most of it
+        # on higher-priced names. Recompute it from IV, as schwab_daily.py has
+        # done since 2026-12-03, so walls, net GEX and flip share one gamma.
+        live = (df["iv"] > 0) & (df["T"] > 0)
+        g = gx.bs_gamma(spot, df["strike"].values, df["T"].values, df["iv"].values)
+        df.loc[live, "gamma"] = g[live.values]
     except SystemExit:
         return empty
     except Exception:
