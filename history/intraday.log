@@ -73315,3 +73315,44 @@ An error occurred while processing ), falling back to Yahoo
 2026-12-23T20:06:46+00:00  VIX: tastytrade snapshot failed (_NoFlag: access-token exchange failed: HTTP 400 {"error_code":"invalid_grant","error_description":"Grant deactivated"}), falling back to Yahoo
 2026-12-23T20:06:48+00:00  VIX: 15.89 (-6.5% 1d, -43.8% 20d)  VIX9D: 12.79  term contango(short-cheap) [yahoo] -> vix_state.csv
 2026-12-23T20:06:48+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
+2026-12-23T20:21:46+00:00  --- intraday capture  symbols=SPX SPY QQQ IWM XLK SMH XLF GLD TLT
+2026-12-23T20:21:46+00:00  SPX: greek fill gamma 34.3% / iv 100.0%
+2026-12-23T20:21:46+00:00  SPX: gamma recomputed from IV on 18,770/18,770 (feed zero 64% -> 0%)
+2026-12-23T20:21:46+00:00  SPX: 10,550 contracts -> SPX__850000.parquet
+2026-12-23T20:21:46+00:00  SPX: spot 7,363.20  netGEX(win) 24.26Bn  flip 7316.615  walls 7400.0/7250.0  positive  RR25 -0.02678 (STEEP)  P/C 0.9443
+2026-12-23T20:21:46+00:00  SPY: greek fill gamma 49.0% / iv 100.0%
+2026-12-23T20:21:46+00:00  SPY: gamma recomputed from IV on 5,866/5,866 (feed zero 49% -> 0%)
+2026-12-23T20:21:46+00:00  SPY: 3,398 contracts -> SPY__850000.parquet
+2026-12-23T20:21:46+00:00  SPY: spot 733.06  netGEX(win) 8.04Bn  flip 725.6022  walls 750.0/720.0  positive  RR25 -0.02645 (STEEP)  P/C 0.7458
+2026-12-23T20:21:46+00:00  QQQ: greek fill gamma 51.6% / iv 100.0%
+2026-12-23T20:21:46+00:00  QQQ: gamma recomputed from IV on 5,700/5,700 (feed zero 45% -> 0%)
+2026-12-23T20:21:46+00:00  QQQ: 3,046 contracts -> QQQ__850000.parquet
+2026-12-23T20:21:46+00:00  QQQ: spot 675.60  netGEX(win) 2.66Bn  flip 668.5071  walls 680.0/665.0  positive  RR25 -0.03634 (STEEP)  P/C 0.8883
+2026-12-23T20:21:46+00:00  IWM: greek fill gamma 50.9% / iv 100.0%
+2026-12-23T20:21:46+00:00  IWM: gamma recomputed from IV on 3,496/3,496 (feed zero 48% -> 0%)
+2026-12-23T20:21:46+00:00  IWM: 1,664 contracts -> IWM__850000.parquet
+2026-12-23T20:21:46+00:00  IWM: spot 266.32  netGEX(win) -1.13Bn  flip 270.583  walls 269.0/260.0  negative  RR25 -0.01846 (FLAT)  P/C 2.1019
+2026-12-23T20:21:46+00:00  XLK: greek fill gamma 82.6% / iv 100.0%
+2026-12-23T20:21:46+00:00  XLK: gamma recomputed from IV on 1,276/1,276 (feed zero 15% -> 0%)
+2026-12-23T20:21:46+00:00  XLK: 592 contracts -> XLK__850000.parquet
+2026-12-23T20:21:46+00:00  XLK: spot 166.27  netGEX(win) 0.00Bn  flip 165.2292  walls 168.0/150.0  positive  RR25 -0.07249 (STEEP)  P/C 0.4984
+2026-12-23T20:21:46+00:00  SMH: greek fill gamma 62.5% / iv 100.0%
+2026-12-23T20:21:46+00:00  SMH: gamma recomputed from IV on 2,978/2,978 (feed zero 40% -> 0%)
+2026-12-23T20:21:46+00:00  SMH: 952 contracts -> SMH__850000.parquet
+2026-12-23T20:21:46+00:00  SMH: spot 448.76  netGEX(win) -0.04Bn  flip 458.4758  walls 460.0/440.0  negative  RR25 -0.04341 (STEEP)  P/C 1.184
+2026-12-23T20:21:46+00:00  XLF: greek fill gamma 93.8% / iv 100.0%
+2026-12-23T20:21:46+00:00  XLF: gamma recomputed from IV on 1,044/1,044 (feed zero 7% -> 0%)
+2026-12-23T20:21:46+00:00  XLF: 576 contracts -> XLF__850000.parquet
+2026-12-23T20:21:46+00:00  XLF: spot 55.48  netGEX(win) -0.12Bn  flip 57.1207  walls 60.0/54.5  negative  RR25 0.00971 (FLAT)  P/C 3.3291
+2026-12-23T20:21:46+00:00  GLD: greek fill gamma 57.2% / iv 100.0%
+2026-12-23T20:21:46+00:00  GLD: gamma recomputed from IV on 3,706/3,706 (feed zero 44% -> 0%)
+2026-12-23T20:21:46+00:00  GLD: 1,882 contracts -> GLD__850000.parquet
+2026-12-23T20:21:46+00:00  GLD: spot 330.93  netGEX(win) -0.41Bn  flip 337.1141  walls 340.0/320.0  negative  RR25 0.00608 (FLAT)  P/C 0.6168
+2026-12-23T20:21:46+00:00  TLT: greek fill gamma 84.4% / iv 100.0%
+2026-12-23T20:21:46+00:00  TLT: gamma recomputed from IV on 1,140/1,140 (feed zero 15% -> 0%)
+2026-12-23T20:21:46+00:00  TLT: 694 contracts -> TLT__850000.parquet
+2026-12-23T20:21:46+00:00  TLT: spot 79.78  netGEX(win) 0.01Bn  flip 79.6896  walls 83.0/79.0  positive  RR25 0.02181 (FLAT)  P/C 2.3174
+2026-12-23T20:21:46+00:00  appended 9 state row(s)
+2026-12-23T20:21:47+00:00  VIX: tastytrade snapshot failed (_NoFlag: access-token exchange failed: HTTP 400 {"error_code":"invalid_grant","error_description":"Grant deactivated"}), falling back to Yahoo
+2026-12-23T20:21:48+00:00  VIX: 15.89 (-6.5% 1d, -43.8% 20d)  VIX9D: 12.88  term contango(short-cheap) [yahoo] -> vix_state.csv
+2026-12-23T20:21:48+00:00  --- intraday done  ok=9  skipped=0  failed=0  vix=written
