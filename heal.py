@@ -95,7 +95,7 @@ def integrity(label):
 
 
 FLAGS = ("_GEX_PREFLIGHT_ATTENTION.txt", "_GEX_PUSH_BLOCKED.txt", "_GEX_FEED_STALE.txt",
-         "_GEX_SECTOR_ATTENTION.txt")
+         "_GEX_SECTOR_ATTENTION.txt", "_TASTYTRADE_NEEDS_ATTENTION.txt")
 
 
 def quality():

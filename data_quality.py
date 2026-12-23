@@ -65,6 +65,11 @@ def expiry_counts(block, asof, max_dte=MAX_DTE):
         if not 0 <= days <= max_dte:
             continue
         root = str(r[12]) if len(r) > 12 else ""
+        # SPXO is a tiny extra product (2,940 OI against 7.2M) that tastytrade
+        # lists and Schwab does not. Counting it made Schwab's whole SPX book look
+        # incomplete on 2026-12-23, the one morning it was needed.
+        if root.startswith("SPX") and root not in INDEX_ROOTS:
+            continue
         key = (exp, root if root in INDEX_ROOTS else "")
         out[key] = out.get(key, 0) + 1
     return out

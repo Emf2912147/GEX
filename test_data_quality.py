@@ -66,6 +66,12 @@ def test_baseline_never_crosses_oi_families(tmp_path):
     assert dq.baseline_for("SPX", block(ALL), *args)[0]        # SPX: every source is comparable
 
 
+def test_spxo_is_not_required_of_another_source():
+    old = block(ALL)
+    old["contracts"] += block(["2026-12-30"], root="SPXO")["contracts"]
+    assert dq.compare_problems(block(ALL), date(2026, 12, 18), old, date(2026, 12, 17)) == []
+
+
 def test_zeroed_open_interest_is_caught():
     good, bad = block(ALL), block(ALL)
     for r in bad["contracts"][::4]:
