@@ -1634,3 +1634,21 @@
 2026-12-23T23:48:11.330549+00:00Z  [stock] XLV: 30 names  long REGN(A),LLY(A),ISRG(A)  short HCA(B),BSX(B),CI(A)
 2026-12-23T23:48:11.335981+00:00Z  [watch] CPB (XLP, stock): short  grade C  score -1.74  rank 24/30  gates: net_debt_over_3x_ebitda
 2026-12-23T23:48:11.336165+00:00Z  === candidates: 4 sector pairs, 12 options-table rows, 24 stock-table rows ===
+2026-12-24T23:48:09.841277+00:00Z  XLF: below book, excluded from shorts -- C 0.96x, COF 0.98x
+2026-12-24T23:48:09.841998+00:00Z  XLP: below book, excluded from shorts -- KHC 0.77x
+2026-12-24T23:48:09.843749+00:00Z  XLK: deep value + improving (+0.5, no short) -- ACN, SNDK
+2026-12-24T23:48:09.843984+00:00Z  XLV: deep value + improving (+0.5, no short) -- CVS, ELV
+2026-12-24T23:48:09.851351+00:00Z  XLF: long BAC  short HOOD  -- 24 illiquid excluded, 6 liquid and scorable, 3 passed the gates
+2026-12-24T23:48:09.851522+00:00Z  XLK: long SNDK  short IBM  -- 17 illiquid excluded, 13 liquid and scorable, 9 passed the gates
+2026-12-24T23:48:09.851647+00:00Z  XLP: long KO  short KO  -- 29 illiquid excluded, 1 liquid and scorable, 1 passed the gates
+2026-12-24T23:48:09.851740+00:00Z  XLV: long UNH  short UNH  -- 29 illiquid excluded, 1 liquid and scorable, 1 passed the gates
+2026-12-24T23:48:09.896253+00:00Z  [options] XLF: 6 names  long BAC(D),WFC(D),JPM(C)  short HOOD(A),GS(B)
+2026-12-24T23:48:09.896430+00:00Z  [options] XLK: 13 names  long SNDK(B),MU(A),CRWD(A)  short IBM(C),ORCL(C),AAPL(C)
+2026-12-24T23:48:09.896542+00:00Z  [options] XLP: 1 names  long KO(C)  short -
+2026-12-24T23:48:09.896638+00:00Z  [options] XLV: 1 names  long UNH(C)  short -
+2026-12-24T23:48:09.898323+00:00Z  [stock] XLF: 24 names  long CME(A),BLK(A),MA(A)  short MCO(B),AON(B),ICE(C)
+2026-12-24T23:48:09.898464+00:00Z  [stock] XLK: 17 names  long WDC(B),STX(B),DELL(B)  short QCOM(A),PANW(C),CSCO(C)
+2026-12-24T23:48:09.898565+00:00Z  [stock] XLP: 29 names  long MO(A),PM(B),HSY(B)  short BG(A),KDP(B),TSN(C)
+2026-12-24T23:48:09.898655+00:00Z  [stock] XLV: 29 names  long REGN(A),LLY(A),ISRG(A)  short HCA(B),BSX(B),CI(A)
+2026-12-24T23:48:09.904691+00:00Z  [watch] CPB (XLP, stock): short  grade C  score -1.74  rank 24/30  gates: net_debt_over_3x_ebitda
+2026-12-24T23:48:09.904866+00:00Z  === candidates: 4 sector pairs, 13 options-table rows, 24 stock-table rows ===
