@@ -18,7 +18,7 @@ import sys
 
 import pandas as pd
 
-from market_calendar import et_wall_clock, is_trading_day
+from market_calendar import et_wall_clock, is_trading_day, session_close
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HIST = os.path.join(HERE, "history")
@@ -127,7 +127,10 @@ def main():
     # A session with no rows is honest. A session with ONE row is usually a
     # stale pre-open serve wearing today's date -- far more dangerous.
     thin = [str(x) for x, n in s.groupby("day").capture_ts.nunique().items() if n < 5]
-    new_thin = [x for x in thin if x not in KNOWN_THIN]
+    # Today is still filling up until the close; three cycles at 10:15 is not a gap.
+    now_et = et_wall_clock(dt.datetime.now(dt.timezone.utc))
+    unfinished = str(now_et.date()) if now_et.time() < session_close(now_et.date()) else None
+    new_thin = [x for x in thin if x not in KNOWN_THIN and x != unfinished]
     check("no session with fewer than 5 cycles", not new_thin, str(new_thin))
     if set(thin) & KNOWN_THIN:
         print(f"         known thin sessions, not counted: "

@@ -22,7 +22,11 @@ FLAG = os.path.join(HERE, "_GEX_PREFLIGHT_ATTENTION.txt")
 CONTAINER = "gex-trading-agent"
 DOCKER_DESKTOP = r"C:\Program Files\Docker\Docker\Docker Desktop.exe"
 MODULES = {"pandas": "pandas", "numpy": "numpy", "pyarrow": "pyarrow", "requests": "requests",
-           "websocket": "websocket-client", "tzdata": "tzdata"}
+           "websocket": "websocket-client", "tzdata": "tzdata",
+           # not used by the capture itself, but by jobs on this PC that failed
+           # without them: sector_evening.py, and the EMF agent's open interest
+           # for single stocks (PLTR, 2026-12-24)
+           "yfinance": "yfinance", "tastytrade": "tastytrade==11.1.0"}
 HOSTS = ["api.schwabapi.com", "api.tastyworks.com"]
 MIN_FREE_GB = 2
 
