@@ -3,8 +3,9 @@
 Build the mobile dashboard from captured GEX history.
 
 Reads history/daily_metrics.csv and the most recent raw chain per symbol,
-renders one chart per symbol, and writes a self-contained docs/index.html
-sized for a phone.
+renders one chart per symbol, and writes docs/background.html, the full
+strike-level detail. docs/index.html is the market report (build_report.py),
+which this script builds last, from the feed it has just written.
 
     python build_dashboard.py
 
@@ -36,6 +37,8 @@ try:
 except ImportError:                       # not deployed yet: feed builds without it
     ds = None
 import support_resistance as sr
+import settled_gamma as sg
+import market_risk as mr
 
 SYMBOL_ORDER = ["SPX", "SPY", "QQQ", "IWM", "XLK", "SMH", "XLF", "GLD", "TLT"]
 TRAIL = 90          # sparkline lookback, observations
@@ -664,9 +667,8 @@ def credit_card(b):
 def card(row, hist, has_chart, bars="", live=None, levels="", closing=None):
     sym = row["symbol"]
     spot = float(row["spot"])
-    pos = str(row["regime"]) == "positive"
-    badge = ("positive gamma &middot; mean-reverting" if pos
-             else "negative gamma &middot; trend-amplifying")
+    pos = sg.regime(spot, row.get("flip"), str(row["regime"]))[0] == "positive"
+    badge = "above the flip &middot; positive gamma" if pos else "below the flip &middot; negative gamma"
     net_bn = float(row["net_gex_full"]) / 1e9
 
     flip = row.get("flip", "")
@@ -815,7 +817,7 @@ def build(histdir, docsdir, charts=True):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>GEX Monitor</title>
+<title>GEX background data</title>
 <style>{CSS}</style>
 <script>
 function gbToggle(btn){{
@@ -828,10 +830,12 @@ function gbToggle(btn){{
 </head><body>
 <div class="wrap">
   <header>
-    <h1>GEX Monitor</h1>
+    <h1>GEX background data</h1>
+    <p class="sub"><a href="index.html" style="color:var(--ink-2)">&larr; Market report</a></p>
+    <p class="sub note"><b>Kept for the record, not for decisions.</b> Tested on Sep&ndash;Dec 2026: walls and A&ndash;D level grades held no more often than random levels, and the regime did not predict mean reversion.</p>
     <p class="sub">Session <b>{session}</b> &middot; settled open interest &middot; built {built}</p>
     <p class="sub note">Settled OI is always one session behind: a session&rsquo;s book settles the next morning. Each card also shows the last intraday capture. After a close, the chart uses the closing capture until that book settles.</p>
-    <p class="sub"><a href="sector.html" style="color:var(--ink-2)">Sector Trade Monitor &rarr;</a></p>
+    <p class="sub"><a href="sector.html" style="color:var(--ink-2)">Sector candidates (background) &rarr;</a></p>
   </header>
   {body}
   <footer>
@@ -868,7 +872,7 @@ function gbToggle(btn){{
 </div>
 </body></html>"""
 
-    out = os.path.join(docsdir, "index.html")
+    out = os.path.join(docsdir, "background.html")
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(page)
     print(f"dashboard -> {out}  ({len(page)/1024:.1f} KB, "
@@ -999,6 +1003,10 @@ def build_latest_json(histdir, docsdir):
                 float(row["flip_pct_vs_spot"])
         }
 
+        # One regime rule everywhere: price against the flip (settled_gamma.py).
+        side, near = sg.regime(row["spot"], row["flip"], str(row["regime"]))
+        output[str(row["symbol"])].update({"regime": side, "near_flip": near})
+
         # Additive vol fields (vol_metrics.py). A failure here must never
         # cost the agent its walls and flip, so it is contained per symbol.
         sym = str(row["symbol"])
@@ -1014,6 +1022,16 @@ def build_latest_json(histdir, docsdir):
         if own_raw is None:
             print(f"latest.json: {sym} has no stored chain for {session} -- "
                   f"flow intensity and sign model skipped, vol fields use an older book")
+        # Net GEX at the row's own price. The daily SPX row carries the feed's
+        # gamma, struck at a different price; the stored figure is kept beside it.
+        try:
+            if own_raw is not None:
+                net = sg.net_gex(own_raw, row["spot"])
+                if net is not None:
+                    output[sym]["net_gex_feed"] = float(row["net_gex_full"])
+                    output[sym]["net_gex_full"] = net
+        except Exception as ex:                     # pragma: no cover
+            print(f"latest.json: net GEX left as stored for {sym} ({ex})")
         try:
             raw = latest_raw(histdir, sym)
             if raw is not None:
@@ -1108,7 +1126,8 @@ def build_latest_json(histdir, docsdir):
                 "flip": _f("flip"),
                 "call_wall": _f("call_wall"),
                 "put_wall": _f("put_wall"),
-                "regime": str(r.get("regime")),
+                "regime": sg.regime(_f("spot"), _f("flip"), str(r.get("regime")))[0],
+                "near_flip": sg.regime(_f("spot"), _f("flip"))[1],
                 "net_gex_window": _f("net_gex_window"),
                 "flip_pct_vs_spot": _f("flip_pct_vs_spot"),
                 "atm_iv_30": _f("atm_iv_30"),
@@ -1173,6 +1192,12 @@ def build_latest_json(histdir, docsdir):
     except Exception as ex:                         # pragma: no cover
         print(f"latest.json: credit stress skipped ({ex})")
 
+    # Price-based warning signs (market_risk.py), same containment.
+    try:
+        output.setdefault("market", {})["risk"] = mr.risk_block(docsdir)
+    except Exception as ex:                         # pragma: no cover
+        print(f"latest.json: market risk skipped ({ex})")
+
     outfile = os.path.join(
         docsdir,
         "latest.json"
@@ -1200,6 +1225,16 @@ def build_latest_json(histdir, docsdir):
         )
 
     print(f"agent feed -> {outfile}")
+
+    # The market report is built from the feed just written, here rather than in
+    # main(), so any script that refreshes the feed refreshes the report too. A
+    # failure must not cost the agents their feed: the last good page stays up
+    # and marks itself expired.
+    try:
+        import build_report
+        build_report.build(histdir, docsdir)
+    except Exception as ex:
+        print(f"REPORT NOT REBUILT -- {type(ex).__name__}: {ex}")
 
 
 def main():

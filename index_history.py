@@ -31,7 +31,7 @@ committed; the tastytrade path lives in the uncommitted tastytrade_vix.py.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
@@ -49,6 +49,8 @@ YAHOO = {
     "XLF": "XLF", "GLD": "GLD", "TLT": "TLT",
     # Credit stress pair (credit_stress.py).
     "HYG": "HYG", "IEF": "IEF",
+    # Market strains (market_risk.py).
+    "USO": "USO", "DBC": "DBC", "UUP": "UUP", "FXY": "FXY", "TNX": "^TNX",
 }
 
 # Yahoo range strings -> years, for the tastytrade request.
@@ -93,6 +95,15 @@ def daily_closes(symbol: str, rng: str = "5y", min_bars: int = 2):
     return _yahoo_closes(symbol, rng, min_bars)
 
 
+def _session_open(day: str, now=None) -> bool:
+    """True when `day` is today in New York and its close is not final yet."""
+    import market_calendar as cal
+    et = cal.et_wall_clock(now or datetime.now(timezone.utc))
+    if et.strftime("%Y-%m-%d") != day or not cal.is_trading_day(et.date()):
+        return False
+    return et < datetime.combine(et.date(), cal.session_close(et.date())) + timedelta(minutes=30)
+
+
 def _yahoo_closes(symbol: str, rng: str, min_bars: int):
     q = _chart(symbol, rng)
     if not q:
@@ -105,6 +116,9 @@ def _yahoo_closes(symbol: str, rng: str, min_bars: int):
             continue
         dates.append(datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"))
         closes.append(float(c))
+    if dates and _session_open(dates[-1]):      # today's forming bar is not a close
+        dates.pop()
+        closes.pop()
     if len(closes) < min_bars:
         return None, None
     return dates, closes

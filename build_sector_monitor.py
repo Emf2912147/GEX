@@ -36,6 +36,7 @@ GATE_LABELS = {
     "compressing_operating_margin": "op margin ↓",
     "net_debt_over_3x_ebitda": "debt > 3x",
     "filing_estimated_in_window": "earnings ≤14d",
+    "quality_not_measured": "quality n/a",
 }
 TABLES = (("options", "Options", "liquid chain: spread ≤ 10%, OI ≥ 100"),
           ("stock", "Shares", "options too thin; stock trades ≥ $50M/day"))
@@ -551,7 +552,7 @@ def build(histdir, out_path):
   <h1>Sector Trade Monitor</h1>
   <p class="sub">Prices &amp; options {et(t_ts)} &middot; fundamentals {et(f_ts)}</p>
   <p class="sub">Prices, options &amp; walls update every weekday evening; fundamentals on Fridays.</p>
-  <div class="nav"><a href="index.html">&larr; GEX Monitor</a></div>
+  <div class="nav"><a href="index.html">&larr; Market report</a> &middot; kept in the background: these rankings showed no edge in the Oct&ndash;Dec 2026 test</div>
 </header>
 {watch_card(wch)}
 {best_setups(opt, stk)}

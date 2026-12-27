@@ -7,6 +7,7 @@ Tests for dealer_flows.py (vanna / charm) and the latest.json "flows" block.
 import json
 import math
 import os
+import shutil
 
 import numpy as np
 import pandas as pd
@@ -72,7 +73,9 @@ def test_short_history_gives_no_ratio():
 
 
 def test_feed_carries_flows_block(tmp_path):
-    bd.build_latest_json(HIST, str(tmp_path))
+    hist = tmp_path / "history"      # a copy: the build writes into history/
+    shutil.copytree(HIST, hist, ignore=shutil.ignore_patterns("intraday", "*.log"))
+    bd.build_latest_json(str(hist), str(tmp_path))
     feed = json.loads((tmp_path / "latest.json").read_text())
     for sym, rec in feed.items():
         if sym == "market" or not isinstance(rec, dict):   # skip metadata (generated_utc, published_utc)

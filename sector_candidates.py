@@ -162,6 +162,17 @@ SCHEMA_VERSION = 3
 MAX_ATM_SPREAD_PCT = 0.10
 MIN_ATM_OI = 100
 QUALITY_GATE_DAYS_TO_FILING = 14
+# These block a new long but must not on their own make a short: an earnings
+# date is an event, and quality nobody could measure is not bad quality.
+NEUTRAL_GATES = {"filing_estimated_in_window", "quality_not_measured"}
+# Free cash flow and net debt / EBITDA do not describe a bank or broker:
+# client balances, trading assets and deposits run through both.
+BALANCE_SHEET_FINANCIALS = {"JPM", "BAC", "WFC", "C", "GS", "MS", "USB", "PNC",
+                            "TFC", "COF", "AXP", "SCHW", "BNY", "HOOD"}
+
+
+def quality_failures_only(failures):
+    return [f for f in failures if f not in NEUTRAL_GATES]
 
 
 def log(path, msg):
@@ -213,8 +224,10 @@ def quality_gate_failures(row, now=None):
     now = now or datetime.now(timezone.utc)
     reasons = []
 
+    bank = row.get("ticker") in BALANCE_SHEET_FINANCIALS
+
     fcf = row.get("fcf")
-    if pd.notna(fcf) and fcf < 0:
+    if not bank and pd.notna(fcf) and fcf < 0:
         reasons.append("negative_fcf")
 
     gm, gmp = row.get("gross_margin"), row.get("gross_margin_prior")
@@ -226,8 +239,15 @@ def quality_gate_failures(row, now=None):
         reasons.append("compressing_operating_margin")
 
     ratio = row.get("net_debt_to_ebitda")
-    if pd.notna(ratio) and ratio > 3.0:
+    if not bank and pd.notna(ratio) and ratio > 3.0:
         reasons.append("net_debt_over_3x_ebitda")
+
+    # Missing data must never win a sector: with no margin pair, cash flow or
+    # leverage reading that applies, an empty list would read as "all passed".
+    measured = ((pd.notna(gm) and pd.notna(gmp)) or (pd.notna(om) and pd.notna(omp))
+                or (not bank and (pd.notna(fcf) or pd.notna(ratio))))
+    if not measured:
+        reasons.append("quality_not_measured")
 
     nf = row.get("next_filing_est")
     if isinstance(nf, str) and nf:
@@ -340,10 +360,11 @@ def rank_sides(scored, k=TOP_K):
     failed, from the weakest names that are not already longs."""
     clean = sorted((s for s in scored if not s[2]), key=lambda s: -s[1])
     longs = clean[:k]
+    taken = {s[0] for s in longs}
     can_short = [s for s in scored if shortable(s[3])]
-    flagged = sorted((s for s in can_short if s[2]), key=lambda s: s[1])
+    flagged = sorted((s for s in can_short if quality_failures_only(s[2])),
+                     key=lambda s: s[1])
     if not flagged:
-        taken = {s[0] for s in longs}
         flagged = sorted((s for s in can_short if s[0] not in taken), key=lambda s: s[1])
     return longs, flagged[:k]
 
@@ -513,10 +534,11 @@ def score_quality(row, failures):
         parts.append(row["revenue_growth_yoy"])
     if pd.notna(row.get("operating_margin")):
         parts.append(row["operating_margin"])
-    if pd.notna(row.get("net_debt_to_ebitda")):
+    if (pd.notna(row.get("net_debt_to_ebitda"))
+            and row.get("ticker") not in BALANCE_SHEET_FINANCIALS):
         parts.append(-row["net_debt_to_ebitda"] / 10.0)   # lower leverage -> higher score
     base = sum(parts) if parts else 0.0
-    return base - 0.5 * len(failures)
+    return base - 0.5 * len(quality_failures_only(failures))
 
 
 def score_momentum(row):
@@ -549,12 +571,13 @@ def pick_pair(scored, no_short=frozenset()):
     if not scored:
         return None, None
     clean = [s for s in scored if not s[2]]
-    flagged = [s for s in scored if s[2]]
 
     long_pick = max(clean, key=lambda s: s[1]) if clean else None
 
-    can_short = [s for s in scored if s[0] not in no_short]
-    flagged_ok = [s for s in can_short if s[2]]
+    # Never both legs of the same pair (KO/KO and UNH/UNH, 2026-12-24).
+    can_short = [s for s in scored if s[0] not in no_short
+                 and not (long_pick and s[0] == long_pick[0])]
+    flagged_ok = [s for s in can_short if quality_failures_only(s[2])]
     short_pool = flagged_ok if flagged_ok else can_short
     short_pick = min(short_pool, key=lambda s: s[1]) if short_pool else None
 

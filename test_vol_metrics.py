@@ -9,6 +9,7 @@ the ones the pipeline actually published.
 
 import json
 import math
+import shutil
 import os
 
 import numpy as np
@@ -107,7 +108,10 @@ def test_vol_trigger_spx_value():
 @pytest.fixture(scope="module")
 def feed(tmp_path_factory):
     out = tmp_path_factory.mktemp("docs")
-    bd.build_latest_json(HIST, str(out))
+    # A copy: building the feed writes flow_metrics.csv and sign_metrics.csv.
+    hist = tmp_path_factory.mktemp("h") / "history"
+    shutil.copytree(HIST, hist, ignore=shutil.ignore_patterns("intraday", "*.log"))
+    bd.build_latest_json(str(hist), str(out))
     return json.loads((out / "latest.json").read_text())
 
 

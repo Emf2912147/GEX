@@ -1182,7 +1182,12 @@ def refine_gamma(df, spot, symbol, logpath):
     the 12-01 book every ETF gamma sat on the 0.001 grid and ~45% read exactly
     0, which distorted net GEX, regime and walls (QQQ -0.07Bn vs +0.99Bn from
     IV). gx.bs_gamma is the model the flip already uses, so walls, net GEX and
-    flip now share one gamma. A full-precision feed (tastytrade) is left as is.
+    flip now share one gamma.
+
+    Applied to every feed since 2026-12-27. A full-precision feed (tastytrade,
+    SPX) used to be left as is, but its gamma is struck at the feed's own live
+    price, not at `spot`: SPX session 2026-12-18 read +21.5Bn against +3.6Bn at
+    the official close, and the sign disagreed with the flip on 9 sessions.
     """
     if df.empty or "T" not in df.columns:
         return df
@@ -1191,12 +1196,7 @@ def refine_gamma(df, spot, symbol, logpath):
         df = df.copy()
         df.loc[neg, "gamma"] = 0.0
         log(logpath, f"{symbol}: {int(neg.sum()):,} sentinel/negative gamma value(s) zeroed")
-    before = df["gamma"].astype(float)
-    nz = before[before != 0]
-    on_grid = float(((nz * 1000 - (nz * 1000).round()).abs() < 1e-9).mean()) if len(nz) else 1.0
-    zero_share = float((before == 0).mean())
-    if on_grid < 0.90 and zero_share < 0.25:
-        return df
+    zero_share = float((df["gamma"].astype(float) == 0).mean())
     ok = (df["iv"] > 0) & (df["T"] > 0)
     if not ok.any():
         return df

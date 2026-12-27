@@ -3,6 +3,7 @@
 # defined by `git config merge.ours.driver true`, which both workflows run.
 docs/index.html merge=ours
 docs/latest.json merge=ours
+docs/background.html merge=ours
 
 # Append-only capture output. Both the PC job and (historically) the
 # GitHub runner append to these every cycle, so a rebase across a

@@ -101,6 +101,29 @@ def symbol_gaps(today_rows, cycles, expected=()):
     return out
 
 
+def sector_coverage(path, et_now, floor=0.80, max_sessions=2):
+    """[(level, message)] on the newest sector capture: its age, and the share of
+    names that came with options data."""
+    try:
+        t = pd.read_csv(path, usecols=["capture_ts", "ticker", "atm_oi"])
+    except (OSError, ValueError) as e:
+        return [("fail", f"sector capture unreadable ({e})")]
+    if t.empty:
+        return [("fail", "sector capture file is empty")]
+    ts = pd.to_datetime(t["capture_ts"], format="mixed", utc=True)
+    new = t[ts == ts.max()].drop_duplicates("ticker")
+    day = et_wall_clock(ts.max().to_pydatetime()).date()
+    missed = sum(is_trading_day(day + dt.timedelta(days=n))
+                 for n in range(1, (et_now.date() - day).days))
+    out = []
+    if missed >= max_sessions:
+        out.append(("fail", f"sector capture is {missed} sessions old (last {day})"))
+    share = float(new["atm_oi"].notna().mean())
+    out.append(("ok" if share >= floor else "fail",
+                f"sector options data on {share:.0%} of {len(new)} names ({day})"))
+    return out
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--now", help="ISO UTC override, for testing")
@@ -179,6 +202,12 @@ def main():
             ok(f"daily capture for session {session} complete")
     else:
         ok(f"no daily capture due on {today:%a}")
+
+    # ---- sector ------------------------------------------------------------
+    # Options data was blank for every name from 2026-11-19 to 12-18 and nothing
+    # said so: the file kept growing, only its options columns were empty.
+    for level, msg in sector_coverage(os.path.join(HIST, "sector", "sector_technicals.csv"), et_now):
+        (ok if level == "ok" else fail)(msg)
 
     # ---- staleness backstop -------------------------------------------------
     # Catches a multi-day outage even if the per-day logic above is somehow
