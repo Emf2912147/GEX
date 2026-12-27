@@ -136,3 +136,22 @@ def test_monitor_section_is_opt_in_and_drops_old_readings(page):
           "signals": [{"key": "crit", "k": 11, "n": 14, "base": 0.23, "lo": 0.52, "hi": 0.8}]}
     assert "11 of 14" in br.monitor_section(st, None, date(2026, 12, 24))
     assert br.monitor_section({**st, "as_of": "2026-12-14"}, None, date(2026, 12, 24)) == ""
+
+
+def _member(n, last, split_at=None):
+    days = [str(d.date()) for d in pd.bdate_range(end="2026-12-24", periods=n)]
+    return "date,open,high,low,close,volume\n" + "".join(
+        f"{d},{v},{v},{v},{v},1\n" for d, v in ((d, (800 if split_at and i < split_at else 100) if i < n - 1 else last)
+                                             for i, d in enumerate(days)))
+
+
+def test_stock_breadth_counts_and_split_adjustment(tmp_path, monkeypatch):
+    import stock_breadth as sb
+    monkeypatch.setattr(sb, "MIN_STOCKS", 2)
+    (tmp_path / "UP.csv").write_text(_member(300, 110))
+    (tmp_path / "DOWN.csv").write_text(_member(300, 90))
+    (tmp_path / "SPLIT.csv").write_text(_member(300, 110, split_at=250))   # 8 for 1
+    (tmp_path / "NEW.csv").write_text(_member(60, 110))
+    got = {w["days"]: (w["above"], w["of"]) for w in sb.breadth_block(folder=str(tmp_path))["windows"]}
+    assert got == {20: (3, 4), 50: (3, 4), 100: (2, 3), 200: (2, 3)}
+    assert sb.breadth_block(folder=str(tmp_path / "none")) is None
