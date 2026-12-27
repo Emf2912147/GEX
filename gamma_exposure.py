@@ -38,6 +38,8 @@ from datetime import datetime, timedelta, timezone
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+import market_calendar as cal
 import numpy as np
 import pandas as pd
 
@@ -79,12 +81,8 @@ def load_pull_payload(path: str, symbol: str) -> dict:
 
 
 def _expiry_dt(ymd: str) -> datetime:
-    """Expiry at 4:00pm ET on the listed date, returned as UTC."""
-    d = datetime.strptime(ymd, "%y%m%d")
-    if _ET is not None:
-        return d.replace(hour=16, tzinfo=_ET).astimezone(timezone.utc)
-    # Fallback if zoneinfo/tzdata is unavailable: assume EDT (UTC-4).
-    return d.replace(hour=20, tzinfo=timezone.utc)
+    """Expiry at the session close (4:00pm ET, 1:00pm on an early close), as UTC."""
+    return cal.session_close_utc(datetime.strptime(ymd, "%y%m%d").date())
 
 
 def parse_chain(payload: dict) -> tuple[pd.DataFrame, float, str]:

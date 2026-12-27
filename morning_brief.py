@@ -375,6 +375,38 @@ def gamma_iv_div_lines(r, sym=None):
     return L
 
 
+def closing_book(state, sym, last):
+    """Flip, walls and gamma left standing after the close of `last`'s session.
+
+    Until 4 PM a capture rightly includes options expiring that day; by the next
+    morning they are gone. So the figures come from the capture taken just after
+    the close, which leaves them out. Without one (some days have none), they are
+    recomputed from the last capture's stored chain minus that day's expiries."""
+    import market_calendar as mc
+    day = last["t"].date()
+    s = state[(state["symbol"] == sym) & (state["t"].dt.date == day)].sort_values("t")
+    after = s[s["t"].dt.time >= mc.session_close(day)]
+    if len(after):
+        return after.iloc[-1]
+    import glob
+    import build_dashboard as bd
+    cap = pd.to_datetime(last["capture_ts"], utc=True)
+    for p in glob.glob(os.path.join(HIST, "intraday", "*", f"{sym}__*.parquet")):
+        if os.path.basename(os.path.dirname(p)) != str(day):
+            continue
+        c = pd.read_parquet(p)
+        if not len(c) or pd.to_datetime(c["capture_ts"].iloc[0], utc=True) != cap:
+            continue
+        exp = pd.to_datetime(c["expiry"], utc=True)
+        c["dte"] = (exp - cap).dt.total_seconds() / 86400.0
+        v = bd.strike_view(c[exp.dt.date > day], {"symbol": sym, "spot": last["spot"]}, bin_size=0)
+        if v:
+            net = float(v["calls"].sum() + v["puts"].sum())
+            return {**dict(last), "flip": v["flip"], "call_wall": v["call_wall"], "put_wall": v["put_wall"],
+                    "net_gex_window": net, "regime": "positive" if net > 0 else "negative"}
+    return last
+
+
 def build_close():
     """Closing-data version: only what yesterday's 4pm captures already hold."""
     state = pd.read_csv(os.path.join(HIST, "intraday_state.csv"))
@@ -394,13 +426,16 @@ def build_close():
         last = s.iloc[-1]
         last_days.append(last["t"].date())
         spot = float(last["spot"])
-        s["day"] = s["t"].dt.date
-        daily_net = s.groupby("day")["net_gex_window"].last().astype(float)
-        net = float(last["net_gex_window"])
-        flip = float(last["flip"]) if pd.notna(last["flip"]) else None
+        book = closing_book(state, sym, last)
+        # each session's last capture, so the rank compares like with like
+        every = state[(state["symbol"] == sym) & (state["t"].dt.hour <= 16)].sort_values("t")
+        daily_net = every.groupby(every["t"].dt.date)["net_gex_window"].last().astype(float)
+        net = float(book["net_gex_window"])
+        daily_net[last["t"].date()] = net
+        flip = float(book["flip"]) if pd.notna(book["flip"]) else None
         r = {"last": spot, "last_at": last["t"].isoformat(),
-             "call_wall": float(last["call_wall"]), "put_wall": float(last["put_wall"]),
-             "gamma": {"regime": last["regime"], "net_gex": net,
+             "call_wall": float(book["call_wall"]), "put_wall": float(book["put_wall"]),
+             "gamma": {"regime": book["regime"], "net_gex": net,
                        "net_rank_pct": pct_rank(daily_net.values, net), "sessions": int(len(daily_net)),
                        "flip": flip,
                        "flip_vs_last_pct": round((flip / spot - 1) * 100, 2) if flip else None},
@@ -561,6 +596,8 @@ def watch_list_block():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--email", action="store_true",
+                    help="print the email twice: plain text, a line reading ===HTML===, then the HTML")
     ap.add_argument("--close", action="store_true",
                     help="closing-data version from yesterday's 4pm captures (no graded levels)")
     a = ap.parse_args()
@@ -568,13 +605,11 @@ if __name__ == "__main__":
     if a.json:
         print(json.dumps(o, indent=1, default=str))
     else:
-        _cap_banner, _cap_block = capitulation_block() if not a.close else ("", "")
-        if _cap_banner:
-            print(_cap_banner + "\n")
-        print(render_close(o) if a.close else render(o))
-        if not a.close:
-            _extra = watch_list_block()
-            if _extra:
-                print("\n" + _extra)
-            if _cap_block:
-                print("\n" + _cap_block)
+        import morning_email as me                       # the layout (2026-12-25)
+        _banner, _cap = capitulation_block() if not a.close else ("", "")
+        _extra = [watch_list_block(), _cap] if not a.close else []
+        c = me.content(o, a.close, nasdaq_ratio(), o.get("vix"))
+        print(me.text(c, _banner, _extra))
+        if a.email:
+            print("===HTML===")
+            print(me.to_html(c, _banner, _extra))

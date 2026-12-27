@@ -22,6 +22,7 @@ WHY THIS EXISTS
 """
 
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 
 # Ad-hoc, unscheduled NYSE closures. Add to this set as they occur; there is
 # no algorithm for a state funeral or a hurricane.
@@ -124,6 +125,17 @@ def close_minute(d):
     """session_close(d) in minutes past midnight ET (780 or 960)."""
     t = session_close(d)
     return t.hour * 60 + t.minute
+
+
+@lru_cache(maxsize=None)
+def session_close_utc(d):
+    """The regular close on `d` as aware UTC: when options expiring that day are
+    gone. 16:00 ET, or 13:00 ET on an early close, in standard and daylight time.
+
+    The one expiry rule for every chain parser (2026-12-25). gex_intraday used a
+    fixed 20:00 UTC, which in winter is 15:00 ET: same-day options vanished an
+    hour early. The parsers ask this per contract, hence the cache."""
+    return (datetime.combine(d, session_close(d)) - et_offset(d)).replace(tzinfo=timezone.utc)
 
 
 def is_trading_day(d):

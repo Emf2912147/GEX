@@ -166,7 +166,7 @@ import re
 import sys
 import time
 import traceback
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -292,10 +292,8 @@ def parse_chain_full(payload):
             continue
         ymd = m.group("ymd")
         try:
-            expiry = datetime(
-                2000 + int(ymd[0:2]), int(ymd[2:4]), int(ymd[4:6]),
-                20, 0, tzinfo=timezone.utc,          # 16:00 ET
-            )
+            expiry = cal.session_close_utc(
+                date(2000 + int(ymd[0:2]), int(ymd[2:4]), int(ymd[4:6])))
         except ValueError:
             continue
         rows.append({
@@ -317,10 +315,14 @@ def parse_chain_full(payload):
     df = pd.DataFrame(rows)
     now = datetime.now(timezone.utc)
     df["dte"] = (df["expiry"] - now).dt.total_seconds() / 86400.0
+    # Options that expired today leave the gamma, not the day's volume: without
+    # this the capture after the close loses most of the session's flow.
+    gone = df[(df["expiry"].dt.date == now.date()) & (df["dte"] <= 0) & (df["volume"] > 0)]
     df = df[df["dte"] > 0].copy()
     if df.empty:
         sys.exit("Every contract in the feed has already expired.")
     df["T"] = df["dte"] / 365.0
+    df.attrs["expired_today"] = list(zip(gone["type"], gone["strike"], gone["volume"]))
     return df, float(spot), feed_ts
 
 
@@ -1211,6 +1213,7 @@ def capture_symbol(symbol, args, logpath, now):
     # dedupe, the metrics, or the disk -- see fetch_valid_chain().
     df, spot, feed_ts, g_fill, iv_fill = fetch_valid_chain(
         symbol, args, logpath, now)
+    expired_today = df.attrs.pop("expired_today", [])
     log(logpath, f"{symbol}: greek fill gamma {g_fill:.1%} / iv {iv_fill:.1%}")
     # Integrity was judged on the feed's own Greeks above; only now refine.
     df = refine_gamma(df, spot, symbol, logpath)
@@ -1258,8 +1261,9 @@ def capture_symbol(symbol, args, logpath, now):
     atm60 = _atm_iv(df, spot, 60.0)
     rr = _rr25(df)
 
-    cvol = float(kept.loc[kept["type"] == "C", "volume"].sum())
-    pvol = float(kept.loc[kept["type"] == "P", "volume"].sum())
+    gone = [(t, v) for t, k, v in expired_today if lo <= k <= hi]
+    cvol = float(kept.loc[kept["type"] == "C", "volume"].sum()) + sum(v for t, v in gone if t == "C")
+    pvol = float(kept.loc[kept["type"] == "P", "volume"].sum()) + sum(v for t, v in gone if t == "P")
 
     # ---- content check --------------------------------------------------
     if same_values(prev, spot, net_gex_window) and not args.force:

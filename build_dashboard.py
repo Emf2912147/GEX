@@ -122,6 +122,53 @@ def strike_view(raw, row, max_dte=30, plot_window=0.10, grid_window=0.15,
                 bin_size=bin_size)
 
 
+def closing_view(histdir, sym, state, settled_session):
+    """The session's closing capture, for the chart and the capture box, or None.
+
+    Used only between a close and the arrival of that session's settled book:
+    until then the chart would show the session before (requested 2026-12-25).
+    During market hours it returns None and the chart stays on the settled book.
+
+    Flip, walls and net GEX are the capture's own (computed from the full chain);
+    the bars come from its stored snapshot, without that day's expired options.
+    Display only:
+    nothing here is written to history/ or latest.json."""
+    if state is None:
+        return None
+    cap = pd.to_datetime(state["capture_ts"], utc=True)
+    et = cal.et_wall_clock(cap.to_pydatetime())
+    day = et.date()
+    if (str(day) <= str(settled_session) or not cal.is_trading_day(day)
+            or et.time() < cal.session_close(day)):
+        return None
+    chain = None
+    for p in glob.glob(os.path.join(histdir, "intraday", str(day), f"{sym}__*.parquet")):
+        ts = pd.read_parquet(p, columns=["capture_ts"])["capture_ts"]
+        if len(ts) and pd.to_datetime(ts.iloc[0], utc=True) == cap:
+            chain = pd.read_parquet(p)
+            break
+    if chain is None:
+        return None
+    exp = pd.to_datetime(chain["expiry"], utc=True)
+    chain["dte"] = (exp - cap).dt.total_seconds() / 86400.0
+    chain = chain[exp.dt.date > day]
+    row = {"symbol": sym, "spot": float(state["spot"])}
+    bars = strike_view(chain, row)
+    if bars is None:
+        return None
+    flip = pd.to_numeric(state.get("flip"), errors="coerce")
+    bars["flip"] = float(flip) if pd.notna(flip) else None
+    band = None
+    iv = pd.to_numeric(state.get("atm_iv_30"), errors="coerce")
+    if pd.notna(iv) and iv > 0:
+        half = row["spot"] * float(iv) * math.sqrt(30 / 365)
+        band = (row["spot"] - half, row["spot"] + half)
+    return {"bars": bars, "band": band, "day": day,
+            "box": dict(state),
+            "note": f"Prices and volatility at the {day:%a %b} {day.day} close; open interest "
+                    f"settled {settled_session}. Expired options left out."}
+
+
 def et_label(ts):
     """UTC time (aware, or naive UTC) -> '2026-10-19 4:52 PM ET'.
 
@@ -191,7 +238,8 @@ def sparkline(values, width=260, height=44, pad=4):
 # --------------------------------------------------------------------------
 
 def strike_bars(sym, calls, puts, spot, call_wall, put_wall, flip,
-                width=320, height=170, pad=10, foot=16, band=None):
+                width=320, height=170, pad=10, foot=16, band=None,
+                title="Gamma by strike", note=""):
     """Two SVGs -- split (call up / put down) and net -- plus a toggle."""
     net = calls.add(puts, fill_value=0.0)
     strikes = sorted(set(calls.index) | set(puts.index))
@@ -280,10 +328,11 @@ def strike_bars(sym, calls, puts, spot, call_wall, put_wall, flip,
                    (puts, "gb-put", {put_wall})], "split")
     netsv = panel([(net, "gb-net", {call_wall, put_wall})], "net")
     return (f'<div class="gbwrap" data-show="split">'
-            f'<div class="gbhead"><span class="gbtitle">Gamma by strike</span>'
+            f'<div class="gbhead"><span class="gbtitle">{title}</span>'
             f'<button class="gbtog" type="button" '
             f'onclick="gbToggle(this)">net</button></div>'
-            f'{split}{netsv}</div>')
+            f'{split}{netsv}'
+            + (f'<p class="sub note">{note}</p>' if note else "") + '</div>')
 
 
 # --------------------------------------------------------------------------
@@ -464,7 +513,7 @@ def latest_intraday(histdir):
     return {r["symbol"]: r for _, r in s.groupby("symbol").tail(1).iterrows()}
 
 
-def intraday_block(sym, live, settled_spot):
+def intraday_block(sym, live, settled_spot, closing=False):
     """Second panel on each card: where things stood at the last capture."""
     r = live.get(sym)
     if r is None:
@@ -480,7 +529,7 @@ def intraday_block(sym, live, settled_spot):
     pos = str(r.get("regime")) == "positive"
     return (
         f"<div class='live'>"
-        f"<div class='live-h'>Last intraday capture "
+        f"<div class='live-h'>{'Closing capture' if closing else 'Last intraday capture'} "
         f"<span class='live-ts'>{et_label(ts)}</span></div>"
         f"<div class='live-row'>"
         f"<span><b>{fmt(spot)}</b> spot <small>({drift:+.2%} vs settled)</small></span>"
@@ -612,7 +661,7 @@ def credit_card(b):
 </section>"""
 
 
-def card(row, hist, has_chart, bars="", live=None, levels=""):
+def card(row, hist, has_chart, bars="", live=None, levels="", closing=None):
     sym = row["symbol"]
     spot = float(row["spot"])
     pos = str(row["regime"]) == "positive"
@@ -652,7 +701,8 @@ def card(row, hist, has_chart, bars="", live=None, levels=""):
             "boundary, expect chop.</span></div>") if near else ""
 
     bars_html = bars or ""
-    intraday_html = intraday_block(sym, live or {}, spot)
+    intraday_html = intraday_block(sym, {sym: closing["box"]} if closing else live or {},
+                                   spot, bool(closing))
 
     chart = ""
     if has_chart:
@@ -728,10 +778,23 @@ def build(histdir, docsdir, charts=True):
                 lv = sr_block(L)
             except Exception as e:
                 print(f"{sym}: levels failed -- {e}")
+            close_v = None
+            try:
+                close_v = closing_view(histdir, sym, live.get(sym), str(row.get("session_date", "")))
+                if close_v is not None:
+                    v = close_v["bars"]
+                    bars = strike_bars(sym, v["calls"], v["puts"], v["spot"], v["call_wall"],
+                                       v["put_wall"], v["flip"], band=close_v["band"],
+                                       title=f"Gamma by strike &middot; {close_v['day']:%a %b} "
+                                             f"{close_v['day'].day} close",
+                                       note=close_v["note"])
+            except Exception as e:
+                close_v, bars = None, ""
+                print(f"{sym}: closing view failed, chart stays on the settled book -- {e}")
             raw = latest_raw(histdir, sym)
             if raw is not None:
                 try:
-                    v = strike_view(raw, row)
+                    v = None if close_v is not None else strike_view(raw, row)
                     if v is not None:
                         bars = strike_bars(sym, v["calls"], v["puts"], v["spot"],
                                            v["call_wall"], v["put_wall"], v["flip"],
@@ -744,7 +807,7 @@ def build(histdir, docsdir, charts=True):
                                           os.path.join(docsdir, "charts", f"{sym}.png"))
                     except Exception as e:
                         print(f"{sym}: chart failed -- {e}")
-            body += card(row, metrics, ok, bars, live, lv)
+            body += card(row, metrics, ok, bars, live, lv, close_v)
 
     page = f"""<!doctype html>
 <html lang="en"><head>
@@ -767,7 +830,7 @@ function gbToggle(btn){{
   <header>
     <h1>GEX Monitor</h1>
     <p class="sub">Session <b>{session}</b> &middot; settled open interest &middot; built {built}</p>
-    <p class="sub note">Settled OI is always one session behind: a session&rsquo;s book settles the next morning. Each card also shows the last intraday capture.</p>
+    <p class="sub note">Settled OI is always one session behind: a session&rsquo;s book settles the next morning. Each card also shows the last intraday capture. After a close, the chart uses the closing capture until that book settles.</p>
     <p class="sub"><a href="sector.html" style="color:var(--ink-2)">Sector Trade Monitor &rarr;</a></p>
   </header>
   {body}
