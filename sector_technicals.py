@@ -382,6 +382,20 @@ def yahoo_symbol(t):
     return str(t).replace(".", "-")
 
 
+def completed_bars(df, now=None):
+    """Drop today's bar while its session is still trading. Run mid-session,
+    Yahoo's last daily bar is a live price, which made the 20/60-day returns
+    partial and shifted their window by a day."""
+    import market_calendar as cal
+    now = now or datetime.now(timezone.utc)
+    et = cal.et_wall_clock(now)
+    today = et.date()
+    if not cal.is_trading_day(today) or et >= datetime.combine(
+            today, cal.session_close(today)) + timedelta(minutes=30):
+        return df
+    return df[[pd.Timestamp(i).date() < today for i in df.index]]
+
+
 def fetch_history_yf(symbols, logpath, chunk=100, period="1y", adv_out=None):
     """Daily closes for many symbols at once. Returns {symbol: [closes]}.
 
@@ -414,6 +428,7 @@ def fetch_history_yf(symbols, logpath, chunk=100, period="1y", adv_out=None):
             df = yf.download(list(mapped), period=period, interval="1d",
                              auto_adjust=False, progress=False,
                              group_by="ticker", threads=True)
+            df = completed_bars(df)
         except Exception as e:
             log(logpath, f"yfinance batch {i // chunk + 1} failed -- {e}")
             continue

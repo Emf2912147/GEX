@@ -40,7 +40,11 @@ second (`index_history.py`).
 | `flow_intensity.py` | Vanna/charm flow intensity: 0-100 score and A-F grade of today's dealer hedging flows against their own history; stores `history/flow_metrics.csv` |
 | `flow_outcomes.py` | Opex / flow-intensity outcome log: each graded session's flow read, its flags (roll-off, post-opex, high vanna selling/buying, high charm bid) and the 1/5-day return and 5-day realized vol that followed; rebuilds `history/flow_outcomes.csv` daily; `python flow_outcomes.py --opex` prints the summary and per-expiry table |
 | `rsi_divergence.py` | RSI divergence gate (G10): 1H / 1D / 1W state and A-F grade for a trade's bias; stdlib only, takes bars from the caller |
-| `build_dashboard.py` | renders `docs/index.html` |
+| `build_report.py` | renders `docs/index.html`, the one market report. Shows only what held up in the 2026-12-27 audit, plus market state; runs whenever the feed is rebuilt |
+| `range_forecast.py` | next-session high-to-low range from the VIX: coefficients, fit window and out-of-sample record |
+| `settled_gamma.py` | the one definition of net GEX (at our own price, expired contracts out) and regime (price against the flip) |
+| `market_risk.py` | price-based decline signals and market strains, from the October market monitor's rules |
+| `build_dashboard.py` | renders `docs/background.html` (walls, graded levels, strike charts: kept, not for decisions) and `docs/latest.json` |
 | `history/raw/<feed-date>/<SYM>.parquet` | full chain, every contract |
 | `history/daily_metrics.csv` | one row per symbol per day |
 | `docs/` | the published dashboard |
@@ -106,7 +110,7 @@ link to next-day or 5-day returns. Rebuild the stored series from the raw
 chains with `python flow_intensity.py --backfill`.
 
 Since 2026-11-26 each record also carries a `levels` block: the graded
-support / resistance the GEX Monitor cards show (`support_resistance.py`),
+support / resistance the background page shows (`support_resistance.py`),
 inside +/-1 sigma of spot. `support` and `resistance` list up to three levels
 each, nearest first: `strike`, `grade` (A strong, B solid, C moderate, D weak),
 `strength` (persistence: new, fresh, steady, strong, shifting), `wall`
@@ -147,7 +151,7 @@ its own 60-session mean and population stdev, a port of the thinkScript study
 `last_cross_below`, and the last 60 z values in `history`. Closes come from
 tastytrade first, Yahoo second, read at most every six hours and not stored; a
 failed read keeps the previous block marked stale. Shown as a card at the top of
-the GEX Monitor and as a line on the app's Market tab. Information only, not a gate.
+the market report and as a line on the app's Market tab. Information only, not a gate.
 `py credit_stress.py` prints the current reading.
 Tests: `python -m pytest test_credit_stress.py test_vol_metrics.py test_vol_surface.py test_rsi_divergence.py test_flow_intensity.py test_flow_outcomes.py`.
 

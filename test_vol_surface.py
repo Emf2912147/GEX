@@ -9,6 +9,7 @@ the real pipeline output says what the tape said (FOMC on 2026-12-09).
 
 import json
 import math
+import shutil
 import os
 from datetime import date, timedelta
 
@@ -328,7 +329,9 @@ def test_latest_json_carries_surface_and_keeps_existing_keys(tmp_path, monkeypat
         pytest.skip("history not in this checkout")
     monkeypatch.setattr(vm, "_fetch_closes",
                         lambda sym: ([20 + (i % 40) * 0.1 for i in range(400)], "2026-11-13"))
-    bd.build_latest_json(HIST, str(tmp_path))
+    hist = tmp_path / "history"      # a copy: the build writes into history/
+    shutil.copytree(HIST, hist, ignore=shutil.ignore_patterns("intraday", "*.log"))
+    bd.build_latest_json(str(hist), str(tmp_path))
     out = json.loads((tmp_path / "latest.json").read_text())
     spx = out["SPX"]
     for key in ("spot", "flip", "call_wall", "put_wall", "regime", "vol"):
