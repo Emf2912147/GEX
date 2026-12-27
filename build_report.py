@@ -146,6 +146,9 @@ def health(histdir, feed, rows, sess, now):
         b = m.get(k)
         fresh = bool(b) and not b.get("stale") and b.get("asof") and age(b["asof"]) <= 1
         out.append((fresh, f"{label} data is current" if fresh else f"{label} data is missing or old"))
+    sb = m.get("stock_breadth") or {}
+    fresh = bool(sb) and age(sb["asof"]) <= 1
+    out.append((fresh, "Moving-average counts are current" if fresh else "Moving-average counts are missing or old"))
     risk = m.get("risk") or {}
     miss = [i["label"].lower() for i in risk.get("triggers", []) + risk.get("strains", [])
             if i["state"] in ("no data", "stale")]
@@ -163,22 +166,40 @@ def risk_rows(items):
         for i in sorted(items, key=lambda i: order[i["state"]]))
 
 
+def breadth_section(b):
+    """Stocks above their moving averages, with the same count a month earlier."""
+    if not b:
+        return ""
+    w = {x["days"]: x for x in b["windows"]}
+    rows = ""
+    for n, x in sorted(w.items()):
+        p, q = x["above"] / x["of"], x["month_ago"] / x["month_ago_of"]
+        rows += (f"<tr><td class=name>{n}-day average</td><td class=bb><div class=rb><i style='width:{p:.0%}'></i>"
+                 f"<u style='left:{q:.0%}'></u></div></td><td class=n><b>{x['above']} of {x['of']}</b> ({p:.0%})</td>"
+                 f"<td class=n>{x['month_ago']} of {x['month_ago_of']} ({q:.0%})<span class=ph> 20 sessions earlier</span></td></tr>")
+    x = w[200]
+    return (f"<section><style>.bb{{width:34%;padding-right:28px}}.bb .rb{{position:relative;background:var(--wash)}}"
+            f".bb u{{position:absolute;top:-4px;height:18px;width:2px;background:var(--ink)}}.ph{{display:none}}"
+            f"@media(max-width:600px){{.bb{{width:auto;padding-right:0}}.ph{{display:inline}}}}</style>"
+            f"<h2>{x['above']} of {x['of']} S&amp;P 500 stocks are above their 200-day average</h2>"
+            f"<p style='margin-top:10px'>Closes of {day(b['asof'])}, against simple averages. The upright mark on each bar is "
+            f"the level 20 sessions earlier.</p><table class=stack style='margin-top:14px'><thead><tr><th>Stocks above their</th>"
+            f"<th></th><th>Now</th><th>20 sessions earlier</th></tr></thead><tbody>{rows}</tbody></table></section>")
+
+
 def monitor_section(state, gauges, sess):
     """The EMF Market Monitor's slower reading, when its state.json is supplied.
 
     Off by default: that monitor lives in a private folder and docs/ is public,
     so nothing here is read or published unless --monitor names the file."""
     crit = next((s for s in state.get("signals", []) if s.get("key") == "crit"), None)
-    b, lvl, asof = state.get("breadth") or {}, state.get("stage"), str(state.get("as_of"))[:10]
+    lvl, asof = state.get("stage"), str(state.get("as_of"))[:10]
     if not lvl or mr.sessions_between(date.fromisoformat(asof), sess) > mr.MAX_AGE:
         return ""
     rows = []
     if finite(state.get("gap")):
         rows.append(("NYSE breadth", f"{abs(state['gap']):.1f} full days of advances below its high",
                      "2 or more counts as failing"))
-    if finite(b.get("p50")) and finite(b.get("p200")):
-        rows.append(("S&P 500 stocks in uptrends", f"{b['p50']:.0f}% above their 50-day average, {b['p200']:.0f}% above their 200-day",
-                     "Share of the index's members"))
     if lvl >= 4 and crit and crit.get("n"):
         rows.append(("A further 10% fall within six months", f"{crit['k']} of {crit['n']} past cases",
                      f"Any six months: {crit['base']:.0%}. Allowing for so few cases, {crit['lo']:.0%} to {crit['hi']:.0%}"))
@@ -299,6 +320,7 @@ def build(histdir, docsdir, now=None, monitor=None, gauges=None):
         "TITLE": esc(title), "LEDE": lede, "ASOF": f"{asof:%A}, {day(asof, True)}", "BUILT": esc(bd.et_label(now)),
         "SPOT": px(spx["spot"]), "POS": esc(pos), "VIX": f"{v:.1f}" if finite(v) else "no data",
         "RANGE": f"{fc['pct']:.1%}" if fc else "none", "NEXT": when, "ROWS": trs, "BARS": bars,
+        "BREADTH": breadth_section(m.get("stock_breadth")),
         "VNOTES": "".join(f"<p>{esc(x)}</p>" for x in vnotes), "CREDIT": credit, "RISKH": esc(rh),
         "TRIG": risk_rows(risk["triggers"]), "STRAIN": risk_rows(risk["strains"]),
         "COVER": f"{n_ok('triggers') + n_ok('strains')} of {len(risk['triggers']) + len(risk['strains'])} have current data.",
@@ -365,6 +387,7 @@ header{padding-block:22px 0}.meta{font-size:14px;display:flex;flex-wrap:wrap;gap
 </section>
 <section><style>.two{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px}.curve div{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;position:relative;margin-bottom:8px}.curve span{font-size:14px}.curve i{height:26px;background:var(--ink)}.curve div:nth-child(2) i{background:var(--hot)}.curve b{position:absolute;right:0;font-variant-numeric:tabular-nums}#credit{display:block;width:100%;height:150px}@media(max-width:800px){.two{grid-template-columns:1fr}}</style>
 <h2>Volatility and credit</h2><div class="two" style="margin-top:20px"><div><h3>Expected volatility by horizon</h3><div class="curve">{{BARS}}</div>{{VNOTES}}</div><div>{{CREDIT}}</div></div></section>
+{{BREADTH}}
 <section><style>.st{white-space:nowrap}tr.on td{background:var(--wash)}tr.on .st{color:var(--hott);font-weight:600}tr.on .name{font-weight:600;padding-left:8px}.rk th:first-child{width:26%}.rk h3{margin-top:22px}</style>
 <h2>{{RISKH}}</h2><p style="margin-top:10px">These describe conditions. They carry no odds of their own. {{COVER}}</p>
 <div class="rk"><h3>Signs a decline is under way</h3><table class="stack"><thead><tr><th>Signal</th><th>Now</th><th>Turns on when</th><th>State</th></tr></thead><tbody>{{TRIG}}</tbody></table>

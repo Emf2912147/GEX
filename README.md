@@ -44,6 +44,7 @@ second (`index_history.py`).
 | `range_forecast.py` | next-session high-to-low range from the VIX: coefficients, fit window and out-of-sample record |
 | `settled_gamma.py` | the one definition of net GEX (at our own price, expired contracts out) and regime (price against the flip) |
 | `market_risk.py` | price-based decline signals and market strains, from the October market monitor's rules |
+| `stock_breadth.py` | S&P 500 stocks above their 20/50/100/200-day averages, read from the EMF monitor's member files on the PC |
 | `build_dashboard.py` | renders `docs/background.html` (walls, graded levels, strike charts: kept, not for decisions) and `docs/latest.json` |
 | `history/raw/<feed-date>/<SYM>.parquet` | full chain, every contract |
 | `history/daily_metrics.csv` | one row per symbol per day |

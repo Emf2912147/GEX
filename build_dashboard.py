@@ -1198,6 +1198,15 @@ def build_latest_json(histdir, docsdir):
     except Exception as ex:                         # pragma: no cover
         print(f"latest.json: market risk skipped ({ex})")
 
+    # Stocks above their moving averages; needs the EMF member files on the PC.
+    try:
+        import stock_breadth
+        sb = stock_breadth.breadth_block(docsdir)
+        if sb:
+            output.setdefault("market", {})["stock_breadth"] = sb
+    except Exception as ex:                         # pragma: no cover
+        print(f"latest.json: stock breadth skipped ({ex})")
+
     outfile = os.path.join(
         docsdir,
         "latest.json"
