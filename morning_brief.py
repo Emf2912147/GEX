@@ -286,9 +286,12 @@ def build():
         # --- gamma
         net = float(d["net_gex_full"])
         hist = metrics[metrics["symbol"] == sym]["net_gex_full"].astype(float)
+        # The stored series holds the feed's own figure, so rank that one; the
+        # recalculated figure is what gets shown.
+        ranked = float(d.get("net_gex_feed", net))
         flip = float(d["flip"]) if d.get("flip") is not None else None
         r["gamma"] = {"regime": d["regime"], "net_gex": net,
-                      "net_rank_pct": pct_rank(hist.values, net), "sessions": int(len(hist)),
+                      "net_rank_pct": pct_rank(hist.values, ranked), "sessions": int(len(hist)),
                       "flip": flip,
                       "flip_vs_last_pct": round((flip / spot - 1) * 100, 2) if flip else None,
                       "vol_trigger": d["vol"].get("vol_trigger")}
@@ -330,9 +333,11 @@ def gamma_iv_div_lines(r, sym=None):
     flip_desc = (f"flip {g['flip']:.2f}, {abs(g['flip_vs_last_pct']):.1f}% {where} price"
                  if flip_ok else "flip n/a")
     if g["regime"] == "negative":
+        rank = 100 - g["net_rank_pct"] if g["net_gex"] < 0 else g["net_rank_pct"]
         L.append(f"Gamma: NEGATIVE ({flip_desc}). "
-                 f"Net GEX {money(g['net_gex'])}, more negative than "
-                 f"{100 - g['net_rank_pct']:.0f}% of {g['sessions']} stored sessions.")
+                 f"Net GEX {money(g['net_gex'])}, "
+                 f"{'more negative' if g['net_gex'] < 0 else 'larger'} than "
+                 f"{rank:.0f}% of {g['sessions']} stored sessions.")
     else:
         L.append(f"Gamma: positive ({flip_desc}). "
                  f"Net GEX {money(g['net_gex'])}, larger than "

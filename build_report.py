@@ -163,7 +163,42 @@ def risk_rows(items):
         for i in sorted(items, key=lambda i: order[i["state"]]))
 
 
-def build(histdir, docsdir, now=None):
+def monitor_section(state, gauges, sess):
+    """The EMF Market Monitor's slower reading, when its state.json is supplied.
+
+    Off by default: that monitor lives in a private folder and docs/ is public,
+    so nothing here is read or published unless --monitor names the file."""
+    crit = next((s for s in state.get("signals", []) if s.get("key") == "crit"), None)
+    b, lvl, asof = state.get("breadth") or {}, state.get("stage"), str(state.get("as_of"))[:10]
+    if not lvl or mr.sessions_between(date.fromisoformat(asof), sess) > mr.MAX_AGE:
+        return ""
+    rows = []
+    if finite(state.get("gap")):
+        rows.append(("NYSE breadth", f"{abs(state['gap']):.1f} full days of advances below its high",
+                     "2 or more counts as failing"))
+    if finite(b.get("p50")) and finite(b.get("p200")):
+        rows.append(("S&P 500 stocks in uptrends", f"{b['p50']:.0f}% above their 50-day average, {b['p200']:.0f}% above their 200-day",
+                     "Share of the index's members"))
+    if lvl >= 4 and crit and crit.get("n"):
+        rows.append(("A further 10% fall within six months", f"{crit['k']} of {crit['n']} past cases",
+                     f"Any six months: {crit['base']:.0%}. Allowing for so few cases, {crit['lo']:.0%} to {crit['hi']:.0%}"))
+        t = next((r for r in state.get("timing", {}).get("rows", []) if r[0] == state["timing"].get("route")), None)
+        if t and t[0] == "strains":
+            rows.append(("The same fall within two months", f"{t[2]['2 mo']['k']} of {t[2]['n']} past cases",
+                         "Cases like today's, held up by strains alone"))
+    if gauges and finite(gauges.get("recession12")):
+        rows.append(("Recession starting within 12 months", f"{gauges['recession12']:.0f}%",
+                     "Leading indicators; ordinary odds are 20%"))
+    trs = "".join(f"<tr><td class=name>{esc(a)}</td><td><b>{esc(c)}</b></td><td>{esc(d)}</td></tr>" for a, c, d in rows)
+    since = f", since {day(state['level_since'])}" if state.get("level_since") else ""
+    return (f"<section><h2>The slower monitor is at level {lvl} of 5</h2><p style='margin-top:10px'>"
+            f"{esc(state.get('stage_name', ''))}{since}. It looks months ahead and says whether a fall is likely, not when. "
+            f"Its record is one 20-year sample with few cases, so read the odds as rough.</p>"
+            f"<table class=stack style='margin-top:14px'><thead><tr><th>Reading</th><th>Now</th><th>For comparison</th>"
+            f"</tr></thead><tbody>{trs}</tbody></table></section>")
+
+
+def build(histdir, docsdir, now=None, monitor=None, gauges=None):
     now = now or datetime.now(timezone.utc)
     with open(os.path.join(docsdir, "latest.json"), encoding="utf-8") as fh:
         feed = json.load(fh)
@@ -268,6 +303,7 @@ def build(histdir, docsdir, now=None):
         "TRIG": risk_rows(risk["triggers"]), "STRAIN": risk_rows(risk["strains"]),
         "COVER": f"{n_ok('triggers') + n_ok('strains')} of {len(risk['triggers']) + len(risk['strains'])} have current data.",
         "HEALTHH": esc(hh), "CHECKS": chk,
+        "MONITOR": monitor_section(monitor, gauges, sess) if monitor else "",
         "WARN": f"<p class=warn>{esc('. '.join(fails))}.</p>" if any("out of date" in f or "disagree" in f for f in fails) else "",
         "DATA": json.dumps(data, separators=(",", ":")).replace("<", "\\u003c"),
     }.items():
@@ -330,9 +366,10 @@ header{padding-block:22px 0}.meta{font-size:14px;display:flex;flex-wrap:wrap;gap
 <section><style>.two{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px}.curve div{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;position:relative;margin-bottom:8px}.curve span{font-size:14px}.curve i{height:26px;background:var(--ink)}.curve div:nth-child(2) i{background:var(--hot)}.curve b{position:absolute;right:0;font-variant-numeric:tabular-nums}#credit{display:block;width:100%;height:150px}@media(max-width:800px){.two{grid-template-columns:1fr}}</style>
 <h2>Volatility and credit</h2><div class="two" style="margin-top:20px"><div><h3>Expected volatility by horizon</h3><div class="curve">{{BARS}}</div>{{VNOTES}}</div><div>{{CREDIT}}</div></div></section>
 <section><style>.st{white-space:nowrap}tr.on td{background:var(--wash)}tr.on .st{color:var(--hott);font-weight:600}tr.on .name{font-weight:600;padding-left:8px}.rk th:first-child{width:26%}.rk h3{margin-top:22px}</style>
-<h2>{{RISKH}}</h2><p style="margin-top:10px">These describe conditions. They carry no odds: the older monitor&rsquo;s percentages rested on 14 past cases and on breadth data this page does not have. {{COVER}}</p>
+<h2>{{RISKH}}</h2><p style="margin-top:10px">These describe conditions. They carry no odds of their own. {{COVER}}</p>
 <div class="rk"><h3>Signs a decline is under way</h3><table class="stack"><thead><tr><th>Signal</th><th>Now</th><th>Turns on when</th><th>State</th></tr></thead><tbody>{{TRIG}}</tbody></table>
 <h3>Market strains</h3><table class="stack"><thead><tr><th>Strain</th><th>Now</th><th>Turns on when</th><th>State</th></tr></thead><tbody>{{STRAIN}}</tbody></table></div></section>
+{{MONITOR}}
 <section><style>#ck{columns:2;column-gap:56px;padding:0;margin:18px 0 0;list-style:none}#ck li{padding:7px 0;border-top:1px solid var(--line);break-inside:avoid}#ck .bad{color:var(--hott);font-weight:600}#ck li::before{content:"Pass";display:inline-block;width:60px;color:var(--dim);font-weight:400}#ck .bad::before{content:"Check";color:inherit;font-weight:600}@media(max-width:800px){#ck{columns:1}}</style>
 <h2>{{HEALTHH}}</h2><ul id="ck">{{CHECKS}}</ul></section>
 </main>
@@ -376,8 +413,14 @@ def main():
     p = argparse.ArgumentParser(description="Build docs/index.html, the market report.")
     p.add_argument("--histdir", default=os.path.join(here, "history"))
     p.add_argument("--docsdir", default=os.path.join(here, "docs"))
+    p.add_argument("--monitor", help="EMF Market Monitor state.json; adds its section. Not for the public docs/")
+    p.add_argument("--gauges", help="EMF emf_history.csv, for the recession reading")
     a = p.parse_args()
-    build(a.histdir, a.docsdir)
+    if a.monitor and os.path.abspath(a.docsdir) == os.path.join(here, "docs"):
+        p.error("--monitor needs a --docsdir outside this repo: docs/ is public")
+    mon = json.load(open(a.monitor, encoding="utf-8")) if a.monitor else None
+    g = pd.read_csv(a.gauges).iloc[-1].to_dict() if a.gauges else None
+    build(a.histdir, a.docsdir, monitor=mon, gauges=g)
 
 
 if __name__ == "__main__":

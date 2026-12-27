@@ -63,7 +63,10 @@ def compute(series, last_session):
     """series: {symbol: (dates, closes)}. Missing symbols become 'no data'."""
     def get(s):
         d, c = series.get(s) or (None, None)
-        return (d, c) if c else ([], [])
+        # A feed once served a Sunday (2026-12-06) as a session; one phantom day
+        # shifts every look-back and moved a volatility strain across its line.
+        ok = [(x, y) for x, y in zip(d or [], c or []) if date.fromisoformat(x).weekday() < 5]
+        return ([x for x, _ in ok], [y for _, y in ok])
 
     trig, strain = [], []
     d, c = get("SPX")

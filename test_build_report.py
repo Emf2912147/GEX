@@ -120,3 +120,19 @@ def test_page_expires_after_the_second_following_session(tmp_path, page):
     asof = pd.Timestamp(json.loads(re.search(r'id="d" type="application/json">(.*?)</script>', page[0], re.S).group(1))["spx"][-1][0])
     want = br.next_session(br.next_session(asof.date()))
     assert exp[:10] == str(want)
+
+
+def test_phantom_weekend_session_is_ignored():
+    d, c = _series(300, 100, 130)
+    i = max(k for k, x in enumerate(d) if date.fromisoformat(x).weekday() == 0)
+    sun = str(date.fromordinal(date.fromisoformat(d[i]).toordinal() - 1))
+    odd = (d[:i] + [sun] + d[i:], c[:i] + [c[i - 1]] + c[i:])
+    assert mr.compute({"USO": (d, c)}, date(2026, 12, 24)) == mr.compute({"USO": odd}, date(2026, 12, 24))
+
+
+def test_monitor_section_is_opt_in_and_drops_old_readings(page):
+    assert "slower monitor" not in page[0]
+    st = {"stage": 4, "stage_name": "Critical", "as_of": "2026-12-24", "gap": -5.1,
+          "signals": [{"key": "crit", "k": 11, "n": 14, "base": 0.23, "lo": 0.52, "hi": 0.8}]}
+    assert "11 of 14" in br.monitor_section(st, None, date(2026, 12, 24))
+    assert br.monitor_section({**st, "as_of": "2026-12-14"}, None, date(2026, 12, 24)) == ""
