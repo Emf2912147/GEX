@@ -175,6 +175,10 @@ def quality_failures_only(failures):
     return [f for f in failures if f not in NEUTRAL_GATES]
 
 
+def measured(failures):
+    return "quality_not_measured" not in failures
+
+
 def log(path, msg):
     line = f"{datetime.now(timezone.utc).isoformat()}Z  {msg}"
     print(line)
@@ -357,7 +361,8 @@ def rank_sides(scored, k=TOP_K):
     """scored: list of (ticker, composite, failures, row). Returns
     (longs, shorts), each a list of up to k entries, best first. Longs must
     pass every gate. Shorts come from gate failures, weakest first; if none
-    failed, from the weakest names that are not already longs."""
+    failed, from the weakest names that are not already longs. A name whose
+    quality could not be measured is never a short (WFC, BAC 2026-12-28)."""
     clean = sorted((s for s in scored if not s[2]), key=lambda s: -s[1])
     longs = clean[:k]
     taken = {s[0] for s in longs}
@@ -365,7 +370,7 @@ def rank_sides(scored, k=TOP_K):
     flagged = sorted((s for s in can_short if quality_failures_only(s[2])),
                      key=lambda s: s[1])
     if not flagged:
-        flagged = sorted((s for s in can_short if s[0] not in taken), key=lambda s: s[1])
+        flagged = sorted((s for s in can_short if s[0] not in taken and measured(s[2])), key=lambda s: s[1])
     return longs, flagged[:k]
 
 
@@ -578,7 +583,7 @@ def pick_pair(scored, no_short=frozenset()):
     can_short = [s for s in scored if s[0] not in no_short
                  and not (long_pick and s[0] == long_pick[0])]
     flagged_ok = [s for s in can_short if quality_failures_only(s[2])]
-    short_pool = flagged_ok if flagged_ok else can_short
+    short_pool = flagged_ok if flagged_ok else [s for s in can_short if measured(s[2])]
     short_pick = min(short_pool, key=lambda s: s[1]) if short_pool else None
 
     return ((long_pick[0], long_pick[1]) if long_pick else None,

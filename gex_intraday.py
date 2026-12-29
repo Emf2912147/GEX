@@ -323,6 +323,10 @@ def parse_chain_full(payload):
         sys.exit("Every contract in the feed has already expired.")
     df["T"] = df["dte"] / 365.0
     df.attrs["expired_today"] = list(zip(gone["type"], gone["strike"], gone["volume"]))
+    # Traded contracts a merged SPX book leaves out (tastytrade_fallback.carry_volume).
+    df.attrs["volume_elsewhere"] = [
+        (cp, k, v, (cal.session_close_utc(date.fromisoformat(exp)) - now).total_seconds() / 86400.0)
+        for exp, k, cp, v in data.get("volume_elsewhere") or []]
     return df, float(spot), feed_ts
 
 
@@ -1172,7 +1176,9 @@ def chain_payload_from_pull(path, symbol):
     # feed_ts is the pull's own fetch time: when these quotes were taken.
     # check_feed_freshness() then applies the same staleness gate it applies
     # to any chain, so a stalled pull is caught rather than published.
-    return _sd.to_chain_payload(block, doc.get("fetched_utc") or "unknown")
+    payload = _sd.to_chain_payload(block, doc.get("fetched_utc") or "unknown")
+    payload["data"]["volume_elsewhere"] = block.get("volume_elsewhere") or []
+    return payload
 
 
 def refine_gamma(df, spot, symbol, logpath):
@@ -1214,6 +1220,8 @@ def capture_symbol(symbol, args, logpath, now):
     df, spot, feed_ts, g_fill, iv_fill = fetch_valid_chain(
         symbol, args, logpath, now)
     expired_today = df.attrs.pop("expired_today", [])
+    expired_today = expired_today + [(t, k, v) for t, k, v, dte in df.attrs.pop("volume_elsewhere", [])
+                                     if dte <= args.dte_window]
     log(logpath, f"{symbol}: greek fill gamma {g_fill:.1%} / iv {iv_fill:.1%}")
     # Integrity was judged on the feed's own Greeks above; only now refine.
     df = refine_gamma(df, spot, symbol, logpath)
