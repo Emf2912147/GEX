@@ -41,7 +41,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 _deps = os.path.join(HERE, ".agent-deps")
 if os.path.isdir(_deps):
-    sys.path.insert(1, _deps)
+    # Last, never first: it holds Linux builds for Claude's shell, and ahead of
+    # site-packages it hid the working Windows pyarrow (2026-12-29).
+    sys.path.append(_deps)
 
 import pandas as pd
 

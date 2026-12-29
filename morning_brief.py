@@ -230,6 +230,16 @@ def flow_market_lines(m, blocks):
             "Information only — not a trade signal.", ""]
 
 
+def feed_session(latest):
+    """Oldest settled session behind the gamma, flip and walls in latest.json, or None.
+
+    daily_metrics.csv is written 2-3 minutes before latest.json is rebuilt. An email sent
+    in between showed the old session's gamma under the new session's date, without a
+    warning (6 of the 11 captures to 2026-12-29 finished after 7:15)."""
+    got = [((latest.get(s) or {}).get("levels") or {}).get("session") for s in SYMBOLS]
+    return min((str(x)[:10] for x in got if x), default=None)
+
+
 def build():
     latest = json.load(open(os.path.join(HERE, "docs", "latest.json")))
     metrics = pd.read_csv(os.path.join(HIST, "daily_metrics.csv"), dtype={"feed_ts": str})
@@ -317,6 +327,7 @@ def build():
     while not mc.is_trading_day(prev):
         prev -= dt.timedelta(days=1)
     sess = str(metrics["session_date"].max())
+    sess = min(sess, feed_session(latest) or sess)     # the older of the two files counts
     out["book_session"] = sess
     out["prev_session"] = str(prev)
     out["stale"] = sess < str(prev)

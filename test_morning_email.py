@@ -49,6 +49,17 @@ def test_graded_email_marks_a_crossed_wall():
     assert "crossed" in got["Call wall"] and "crossed" not in got["Put wall"] and "Resistance" in got
 
 
+def test_feed_session_is_the_oldest_one_shown():
+    import morning_brief as mb
+    feed = {s: {"levels": {"session": "2026-12-28"}} for s in mb.SYMBOLS}
+    assert mb.feed_session(feed) == "2026-12-28"
+    feed["IWM"]["levels"]["session"] = "2026-12-24"
+    assert mb.feed_session(feed) == "2026-12-24"
+    feed["IWM"] = {"levels": None}                      # rebuilt session, no graded levels
+    assert mb.feed_session(feed) == "2026-12-28"
+    assert mb.feed_session({}) is None
+
+
 def test_price_levels_run_highest_to_lowest():
     x = lambda k, wall=None: {"strike": k, "grade": "B", "label": "solid", "wall": wall}
     r = symbol(resistance=[x(105.0), x(110.0, "call_wall")], support=[x(98.0), x(90.0), x(95.0, "put_wall")],
