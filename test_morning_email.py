@@ -71,3 +71,10 @@ def test_price_levels_run_highest_to_lowest():
         assert [label for label, *_ in ladder] == want
         values = [float(v.replace(",", "")) for _, v, *_ in ladder]
         assert values == sorted(values, reverse=True)
+
+
+def test_market_flow_names_only_the_graded_indexes():
+    assert me.flow_members({"symbols": ["SPX", "QQQ", "IWM"]}) == "SPX, QQQ and IWM together"
+    assert me.flow_members({"symbols": ["QQQ", "IWM"]}) == "QQQ and IWM only; SPX not graded"
+    assert me.flow_members({"symbols": ["IWM"]}) == "IWM only; SPX and QQQ not graded"
+    assert me.flow_members({}) == "SPX, QQQ and IWM together"

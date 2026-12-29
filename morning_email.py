@@ -142,6 +142,15 @@ def rows(r, ratio=None):
     return out
 
 
+def flow_members(m):
+    """Which indexes the market flow score averages; an ungraded one is left out of it."""
+    every = ("SPX", "QQQ", "IWM")
+    used = [s for s in every if s in (m.get("symbols") or every)]
+    names = ", ".join(used[:-1]) + (" and " if used[1:] else "") + used[-1]
+    missing = [s for s in every if s not in used]
+    return names + (f" only; {' and '.join(missing)} not graded" if missing else " together")
+
+
 def content(o, close, ratio=None, vix=None):
     """Everything the email says, before layout."""
     ok = {s: r for s, r in o["symbols"].items() if "error" not in r}
@@ -160,7 +169,7 @@ def content(o, close, ratio=None, vix=None):
     m, market = o.get("flow_market"), []
     if m and "error" not in m:
         market = [("Flows", f"{m['score']:.0f}/100", f"grade {m['grade']} ({m['label']}), {m['direction']}; "
-                   "SPX, QQQ and IWM together", "")]
+                   + flow_members(m), "")]
     if vix:
         market.append(("VIX", f"{vix['vix']}", f"9-day {vix['vix9d']}, {vix['term_state'].split('(')[0]}", ""))
     return {"title": "Morning levels" + (" (closing data)" if close else ""), "intro": intro, "warn": warn,
