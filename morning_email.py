@@ -149,7 +149,7 @@ def content(o, close, ratio=None, vix=None):
     stamp = f"{day(at)}, {clock(at)} ET" if at else "n/a"
     if close:
         intro = [f"Closing captures: {stamp}.",
-                 "Near-term walls. The 7:15 email adds the settled walls and grades."]
+                 "Near-term walls. The 7:30 email adds the settled walls and grades."]
     else:
         intro = [f"Prices: {stamp}.", f"Walls, gamma and flows: settled book of {day(o['book_session'])}."]
     warn = ""
