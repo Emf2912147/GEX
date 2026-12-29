@@ -178,6 +178,40 @@ def apply_plan(p: dict) -> int:
     return gone
 
 
+def default_archive() -> str:
+    """The PC-only folder that keeps every settled chain (never in the repo)."""
+    return os.environ.get("GEX_RAW_ARCHIVE") or os.path.join(
+        os.path.dirname(HERE), "NMT GEX", "raw_chain_archive")
+
+
+def archive_raw(histdir: str, root: str) -> tuple[int, set[str]]:
+    """Copy stored chains the archive lacks. (files copied, sessions not fully archived).
+
+    A file already archived is never overwritten: sessions repaired on
+    2026-12-29 hold a corrected chain there, not the stored one.
+    """
+    raw = os.path.join(histdir, "raw")
+    if not os.path.isdir(os.path.dirname(root)):
+        return 0, set(sessions(raw))
+    copied, missing = 0, set()
+    for d in sessions(raw):
+        for f in sorted(os.listdir(os.path.join(raw, d))):
+            src, dst = os.path.join(raw, d, f), os.path.join(root, d, f)
+            if not SNAPSHOT_FILE.match(f) or os.path.exists(dst):
+                continue
+            try:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst + ".tmp")
+                if os.path.getsize(dst + ".tmp") != os.path.getsize(src):
+                    raise OSError("short copy")
+                os.replace(dst + ".tmp", dst)
+                copied += 1
+            except OSError as ex:
+                print(f"archive: {d}/{f} not copied ({ex})")
+                missing.add(d)
+    return copied, missing
+
+
 def _mb(n: int) -> str:
     return f"{n / 1048576:.1f} MB"
 
@@ -208,6 +242,9 @@ def main(argv=None) -> int:
                     help=f"keep settled chains this many days (default {RAW_DAYS}; 0 = forever)")
     ap.add_argument("--intraday-days", type=int, default=INTRADAY_DAYS,
                     help=f"keep 15-minute snapshots this many days (default {INTRADAY_DAYS})")
+    ap.add_argument("--archive", default=None,
+                    help="folder that keeps every settled chain; raw is pruned only once copied "
+                         "there (default: ..\\NMT GEX\\raw_chain_archive for this repo's own history)")
     ap.add_argument("--apply", action="store_true", help="delete; otherwise dry run")
     args = ap.parse_args(argv)
 
@@ -219,6 +256,17 @@ def main(argv=None) -> int:
     total = 0
     for kind, days in (("raw", args.raw_days), ("intraday", args.intraday_days)):
         p = plan(args.histdir, kind, days)
+        if kind == "raw" and args.apply:
+            own = os.path.abspath(args.histdir) == os.path.join(HERE, "history")
+            root = args.archive or (default_archive() if own else None)
+            if root:
+                copied, missing = archive_raw(args.histdir, root)
+                print(f"raw archive: {copied} new chain(s) copied, {len(sessions(root))} sessions kept in {root}")
+                held = [d for d in p["remove"] if d in missing]
+                if held:
+                    p["remove"] = [d for d in p["remove"] if d not in missing]
+                    p["bytes"] = sum(_dir_size(os.path.join(p["root"], d)) for d in p["remove"])
+                    p["reason"] = f"{len(held)} session(s) NOT pruned: not in the archive yet"
         if args.apply and p["remove"]:
             apply_plan(p)
         total += p["bytes"] if args.apply else 0

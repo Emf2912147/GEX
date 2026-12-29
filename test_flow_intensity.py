@@ -40,7 +40,8 @@ def history_rows(n, charm=30.0, vpot=-100.0, step=1.0, symbol="TST"):
                         "charm_usd_day": charm + step * (len(out) % 10),
                         "vanna_usd_per_volpt": 20.0, "iv30": 0.18, "rv20": 0.2,
                         "vol_gap_pts": -2.0, "vanna_potential_usd": vpot - step * (len(out) % 10),
-                        "sessions_to_opex": 10, "opex_date": "2026-11-20", "opex_oi_share": 0.2})
+                        "sessions_to_opex": 10, "opex_date": "2026-11-20", "opex_oi_share": 0.2,
+                        "window_max_dte": 35.3})
         d += timedelta(days=1)
     return pd.DataFrame(out, columns=fi.COLUMNS)
 
@@ -271,3 +272,25 @@ def test_long_dated_file_is_the_next_trading_mornings(tmp_path):
     assert "2026-12-24" in f("2026-12-23")
     assert "2026-12-24" in f("2026-12-24")          # Monday's file not there yet: older one
     assert f("2026-12-18") is None
+
+
+def test_backfill_dates_a_row_by_its_session_not_by_the_morning_it_was_captured(tmp_path):
+    """Monday's book is captured on Tuesday morning; it must be filed under Monday."""
+    day = tmp_path / "raw" / "2026-11-09"
+    day.mkdir(parents=True)
+    c = chain(session=date(2026, 11, 9)).assign(feed_ts="2026-11-10 11:47:00")
+    c.to_parquet(day / "TST.parquet")
+    pd.DataFrame({"session_date": ["2026-11-09"], "symbol": ["TST"], "spot": [float(c["spot"].iloc[0])],
+                  "feed_ts": ["2026-11-10 11:47:00"]}).to_csv(
+        tmp_path / "daily_metrics.csv", index=False)
+    assert fi.backfill(str(tmp_path)) == 1
+    assert fi.load_history(str(tmp_path))["session_date"].tolist() == ["2026-11-09"]
+
+
+def test_flows_are_priced_at_the_session_close(tmp_path):
+    c = chain()
+    m = pd.DataFrame({"session_date": [SESSION], "symbol": ["TST"], "spot": [float(c["spot"].iloc[0])],
+                      "feed_ts": [f"{SESSION} 22:00:00"]})
+    right = fi.session_row(c, "TST", SESSION, str(tmp_path), m)
+    premarket = fi.session_row(c.assign(spot=c["spot"] * 1.02), "TST", SESSION, str(tmp_path), m)
+    assert premarket["charm_usd_day"] == right["charm_usd_day"]

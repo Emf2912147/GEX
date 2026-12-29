@@ -141,6 +141,10 @@ def main(hist=HIST):
               [f"{s} {x}" for (s, x), r in raws.items()
                if x in recent and r is not None and s in syms and (s, x) not in fh])
 
+    if os.path.abspath(hist) == HIST:
+        import history_quality as hq      # graded by the capture job, one session behind
+        check("open interest belongs to its own session", hq.problems(recent))
+
     lp = os.path.join(os.path.dirname(hist), "docs", "latest.json")
     if os.path.exists(lp):
         with open(lp, encoding="utf-8") as fh_:

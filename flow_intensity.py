@@ -68,8 +68,8 @@ the pressure dealers are under, not where price goes next.
 Storage: history/flow_metrics.csv, one row per session and symbol, kept
 forever (raw chains are pruned after 90 days, so the percentile history
 has to live in a derived file). The daily capture upserts the newest
-session; `python flow_intensity.py --backfill` rebuilds it from every
-stored raw chain.
+session; `python flow_intensity.py --backfill` rebuilds it from the stored
+chains, the PC-only archive included (history_quality.py).
 """
 
 from __future__ import annotations
@@ -259,10 +259,43 @@ def _merge_long_oi(raw: pd.DataFrame, symbol: str, session: str, histdir: str) -
         return raw
 
 
+def _settled_price(metrics: pd.DataFrame | None, symbol: str, session: str) -> float | None:
+    """The session's close as daily_metrics carries it."""
+    if metrics is None or not len(metrics):
+        return None
+    m = metrics[(metrics["symbol"] == symbol) & (metrics["session_date"].astype(str) == str(session))]
+    v = pd.to_numeric(m["spot"], errors="coerce").dropna()
+    return float(v.iloc[-1]) if len(v) and float(v.iloc[-1]) > 0 else None
+
+
+def stored_chain(histdir: str, session: str, symbol: str) -> pd.DataFrame | None:
+    """The chain that belongs to `session`, or None.
+
+    history/raw normally. A session repaired on 2026-12-29 (day-old open interest)
+    has its corrected chain in the PC-only archive, which also keeps the sessions
+    already pruned from history/raw."""
+    paths = [os.path.join(histdir, "raw", session, f"{symbol}.parquet")]
+    if os.path.abspath(histdir) == os.path.join(os.path.dirname(os.path.abspath(__file__)), "history"):
+        import history_quality as hq
+        import prune_history as ph
+        kept = os.path.join(ph.default_archive(), session, f"{symbol}.parquet")
+        grade = (hq.load().get((session, symbol)) or {}).get("grade")
+        paths = [kept] + paths if grade in ("repaired", "approximate") else paths + [kept]
+    for path in paths:
+        if os.path.exists(path):
+            return pd.read_parquet(path)
+    return None
+
+
 def session_row(raw: pd.DataFrame, symbol: str, session: str, histdir: str,
                 metrics: pd.DataFrame | None) -> dict | None:
     """One stored row of flow metrics for a symbol's chain."""
     sday = pd.Timestamp(session).date()
+    # Until 2026-12-17 the ETF chains were stored with the next morning's pre-market
+    # quote; every flow is priced at the session's close.
+    close = _settled_price(metrics, symbol, session)
+    if close is not None:
+        raw = raw.assign(spot=close)
     # the book is end-of-day: on expiration day the monthly is already gone,
     # so the front is the following one
     opex = monthly_opex(sday + timedelta(days=1))
@@ -493,48 +526,16 @@ def block(histdir: str, raw: pd.DataFrame, symbol: str, session: str,
     return score_from_history(hist, symbol, session)
 
 
-def backfill(histdir: str) -> int:
+def _score_sessions(histdir: str, wanted) -> int:
+    """Recompute and store the flow rows for [(session, symbol)]. Returns rows written."""
     metrics_path = os.path.join(histdir, "daily_metrics.csv")
     metrics = pd.read_csv(metrics_path, dtype={"feed_ts": str}) if os.path.exists(metrics_path) else None
-    rawdir = os.path.join(histdir, "raw")
     rows = []
-    for folder in sorted(os.listdir(rawdir)):
-        for fn in sorted(os.listdir(os.path.join(rawdir, folder))):
-            if not fn.endswith(".parquet"):
-                continue
-            sym = fn[:-8]
-            try:
-                raw = pd.read_parquet(os.path.join(rawdir, folder, fn))
-                # early folders are named by capture date; the chain's own
-                # feed time says which session it describes
-                sday = vm._session_date(raw)
-                while not mc.is_trading_day(sday):   # late feeds land on a weekend/holiday
-                    sday -= timedelta(days=1)
-                session = sday.isoformat()
-                r = session_row(raw, sym, session, histdir, metrics)
-            except Exception as ex:  # pragma: no cover - report and continue
-                print(f"skip {session} {sym}: {ex}")
-                continue
-            if r is not None:
-                rows.append(r)
-    upsert(histdir, rows)
-    return len(load_history(histdir))
-
-
-def refresh_session(histdir: str, session: str) -> int:
-    """Recompute one session's flow rows from its stored raw chains (plus any
-    long-dated OI now on disk). Run after tastytrade_long_oi.py in the capture."""
-    metrics_path = os.path.join(histdir, "daily_metrics.csv")
-    metrics = pd.read_csv(metrics_path, dtype={"feed_ts": str}) if os.path.exists(metrics_path) else None
-    folder = os.path.join(histdir, "raw", session)
-    rows = []
-    for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        if not fn.endswith(".parquet"):
-            continue
-        sym = fn[:-8]
+    for session, sym in wanted:
         try:
-            r = session_row(pd.read_parquet(os.path.join(folder, fn)), sym, session, histdir, metrics)
-        except Exception as ex:  # pragma: no cover
+            raw = stored_chain(histdir, session, sym)
+            r = None if raw is None else session_row(raw, sym, session, histdir, metrics)
+        except Exception as ex:  # pragma: no cover - report and continue
             print(f"skip {session} {sym}: {ex}")
             continue
         if r is not None:
@@ -542,6 +543,25 @@ def refresh_session(histdir: str, session: str) -> int:
     if rows:
         upsert(histdir, rows)
     return len(rows)
+
+
+def backfill(histdir: str) -> int:
+    """Rebuild every row daily_metrics.csv has a session for.
+
+    The session comes from daily_metrics, never from the chain's feed time: a chain
+    captured the next morning describes the session before. Dating rows by feed time
+    filed 175 of them a session late until 2026-12-29 (Monday's book under Tuesday)."""
+    d = pd.read_csv(os.path.join(histdir, "daily_metrics.csv"), usecols=["session_date", "symbol"], dtype=str)
+    _score_sessions(histdir, sorted(set(zip(d["session_date"], d["symbol"]))))
+    return len(load_history(histdir))
+
+
+def refresh_session(histdir: str, session: str) -> int:
+    """Recompute one session's flow rows from its stored raw chains (plus any
+    long-dated OI now on disk). Run after tastytrade_long_oi.py in the capture."""
+    folder = os.path.join(histdir, "raw", session)
+    syms = sorted(f[:-8] for f in os.listdir(folder) if f.endswith(".parquet")) if os.path.isdir(folder) else []
+    return _score_sessions(histdir, [(session, s) for s in syms])
 
 
 def usd(x) -> str:

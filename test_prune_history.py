@@ -118,3 +118,22 @@ def test_only_the_two_snapshot_roots_are_prunable():
     assert ph.PRUNABLE == ("raw", "intraday")
     with pytest.raises(AssertionError):
         ph.plan("history", "sector", 30)
+
+
+def test_raw_is_archived_before_it_is_pruned_and_never_overwritten(tmp_path):
+    old, kept = days_back(120), [days_back(n) for n in range(40, 0, -1)]
+    hist = build(tmp_path, "raw", [old] + kept)
+    box = tmp_path / "pc" / "arch"
+    (box / old).mkdir(parents=True)
+    (box / old / "SPX.parquet").write_bytes(b"repaired")
+    assert ph.main(["--histdir", hist, "--archive", str(box), "--apply"]) == 0
+    assert not os.path.exists(os.path.join(hist, "raw", old))
+    assert (box / old / "SPX.parquet").read_bytes() == b"repaired"
+    assert (box / old / "QQQ.parquet").stat().st_size == 1000
+
+
+def test_raw_is_not_pruned_when_the_archive_drive_is_missing(tmp_path):
+    old = days_back(120)
+    hist = build(tmp_path, "raw", [old] + [days_back(n) for n in range(40, 0, -1)])
+    ph.main(["--histdir", hist, "--archive", str(tmp_path / "gone" / "arch"), "--apply"])
+    assert os.path.exists(os.path.join(hist, "raw", old))
