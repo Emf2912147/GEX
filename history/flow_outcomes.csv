@@ -45,11 +45,12 @@ session_date,symbol,score,grade,direction,charm_pct,vanna_pct,front_charm_share,
 2026-12-17,SPX,28.3,D,mixed,0.9,55.7,0,1,2026-12-18,False,False,False,False,False,7196.6,0.0144478,0.0320423,0.107006,0.0144478
 2026-12-18,SPX,36,D,mixed,2.6,69.4,0.966,18,2027-01-15,False,False,True,False,False,7301.33,0.0065295,0.0159837,0.0904473,
 2026-12-21,SPX,38.1,D,mixed,2.6,73.6,0.96,17,2027-01-15,False,True,True,False,False,7349.16,-0.00423939,0.00600169,0.0949257,
-2026-12-22,SPX,36.7,D,mixed,5.8,67.5,0.959,16,2027-01-15,False,True,True,False,False,7318.07,0.0082156,,,
+2026-12-22,SPX,36.7,D,mixed,5.8,67.5,0.959,16,2027-01-15,False,True,True,False,False,7318.07,0.0082156,0.00182532,0.112927,
 2026-12-23,SPX,33,D,mixed,2.5,63.6,0.91,15,2027-01-15,False,True,True,False,False,7378.44,0.00708878,,,
 2026-12-24,SPX,32,D,mixed,10.7,53.3,0.934,14,2027-01-15,False,True,False,False,False,7430.93,-0.00161079,,,
 2026-12-28,SPX,31.1,D,mixed,13.9,48.4,0.933,13,2027-01-15,False,True,False,False,False,7418.97,-0.00345252,,,
-2026-12-29,SPX,30.3,D,mixed,17.2,43.4,0.932,12,2027-01-15,False,False,False,False,False,7393.4,,,,
+2026-12-29,SPX,30.3,D,mixed,17.2,43.4,0.93,12,2027-01-15,False,False,False,False,False,7393.4,-0.00841576,,,
+2026-12-30,SPX,21.3,D,mixed,2.5,40.2,0.813,11,2027-01-15,False,False,False,False,False,7331.44,,,,
 2026-09-30,SPY,78.1,B,dealer buying,78.1,,0.855,12,2026-10-16,False,False,False,False,True,762.63,0.00178171,0.0189505,0.0647977,0.000812646
 2026-10-01,SPY,13.9,F,dealer buying,13.9,,0.767,11,2026-10-16,False,False,False,False,False,763.99,0.00736817,0.0129267,0.0869015,-0.000969068
 2026-10-02,SPY,46.7,C,dealer buying,37.5,55.9,0.78,10,2026-10-16,False,False,False,False,False,769.64,0.00672078,0.011536,0.0825303,-0.00833724
@@ -105,11 +106,12 @@ session_date,symbol,score,grade,direction,charm_pct,vanna_pct,front_charm_share,
 2026-12-17,SPY,44.9,C,mixed,2.5,87.3,0,1,2026-12-18,False,False,True,False,False,719.14,0.0114067,0.0289049,0.0912543,0.0114067
 2026-12-18,SPY,52.5,C,mixed,13.9,91,0.91,18,2027-01-15,False,False,True,False,False,727.39,0.00560709,0.0152666,0.089635,
 2026-12-21,SPY,61.5,B,mixed,27,95.9,0.917,17,2027-01-15,False,True,True,False,False,731.48,-0.00380775,0.00652702,0.0952462,
-2026-12-22,SPY,67.2,B,mixed,38.5,95.9,0.918,16,2027-01-15,False,True,True,False,False,728.7,0.00784618,,,
+2026-12-22,SPY,67.2,B,mixed,38.5,95.9,0.918,16,2027-01-15,False,True,True,False,False,728.7,0.00784618,0.00124802,0.117802,
 2026-12-23,SPY,51.6,C,mixed,5.7,97.5,0.86,15,2027-01-15,False,True,True,False,False,734.44,0.00785264,,,
 2026-12-24,SPY,58.2,C,mixed,46.7,69.7,0.906,14,2027-01-15,False,True,True,False,False,740.23,-0.00223152,,,
 2026-12-28,SPY,79.5,B,mixed,71.3,87.7,0.919,13,2027-01-15,False,True,True,False,True,738.58,-0.00313252,,,
-2026-12-29,SPY,91.8,A,mixed,94.3,89.3,0.929,12,2027-01-15,False,False,True,False,True,736.27,,,,
+2026-12-29,SPY,91.8,A,mixed,94.3,89.3,0.929,12,2027-01-15,False,False,True,False,True,736.27,-0.00908675,,,
+2026-12-30,SPY,40.2,C,mixed,4.1,76.2,0.803,11,2027-01-15,False,False,True,False,False,729.61,,,,
 2026-09-30,QQQ,90.6,A,dealer buying,90.6,,0.896,12,2026-10-16,False,False,False,False,True,739.77,0.00305035,0.0239878,0.0798985,-0.0413561
 2026-10-01,QQQ,41.7,C,dealer buying,41.7,,0.806,11,2026-10-16,False,False,False,False,False,742.03,0.0101234,0.00745165,0.154291,-0.0444064
 2026-10-02,QQQ,27.5,D,dealer buying,27.5,,0.779,10,2026-10-16,False,False,False,False,False,749.58,0.00879284,0.00225206,0.139687,-0.0545298
@@ -165,11 +167,12 @@ session_date,symbol,score,grade,direction,charm_pct,vanna_pct,front_charm_share,
 2026-12-17,QQQ,33.4,D,mixed,5.7,61.1,0,1,2026-12-18,False,False,True,False,False,667.39,0.0156252,0.0199527,0.17867,0.0156252
 2026-12-18,QQQ,41.8,C,mixed,17.2,66.3,0.949,18,2027-01-15,False,False,True,False,False,677.9,0.000132754,0.00113522,0.148942,
 2026-12-21,QQQ,49.3,C,mixed,27,71.6,0.95,17,2027-01-15,False,True,True,False,False,677.99,-0.0130645,-0.00483475,0.155083,
-2026-12-22,QQQ,59.8,C,mixed,41.8,77.9,0.951,16,2027-01-15,False,True,True,False,False,669.19,0.0119872,,,
+2026-12-22,QQQ,59.8,C,mixed,41.8,77.9,0.951,16,2027-01-15,False,True,True,False,False,669.19,0.0119872,0.000657295,0.131147,
 2026-12-23,QQQ,43.9,C,mixed,10.7,77.2,0.913,15,2027-01-15,False,True,True,False,False,677.26,0.00527208,,,
 2026-12-24,QQQ,38,D,mixed,22.1,53.8,0.931,14,2027-01-15,False,True,False,False,False,680.84,-0.00319233,,,
 2026-12-28,QQQ,59.2,C,mixed,48.4,70,0.936,13,2027-01-15,False,True,True,False,False,678.67,-0.00583721,,,
-2026-12-29,QQQ,63.6,B,mixed,54.9,72.3,0.936,12,2027-01-15,False,False,True,False,False,674.72,,,,
+2026-12-29,QQQ,63.6,B,mixed,54.9,72.3,0.936,12,2027-01-15,False,False,True,False,False,674.72,-0.00757247,,,
+2026-12-30,QQQ,34.8,D,mixed,7.4,62.3,0.848,11,2027-01-15,False,False,True,False,False,669.63,,,,
 2026-09-28,IWM,78.1,B,dealer buying,78.1,,0.945,14,2026-10-16,False,False,False,False,True,280.02,-0.00361341,0.0119277,0.0939759,-0.0348108
 2026-09-29,IWM,32.4,D,dealer buying,32.4,,0.915,13,2026-10-16,False,False,False,False,False,279.01,-0.00402227,0.00831628,0.110538,-0.0311974
 2026-09-30,IWM,19.4,F,dealer buying,19.4,,0.894,12,2026-10-16,False,False,False,False,False,277.89,0.00405811,-0.000683958,0.150827,-0.0271751
@@ -226,11 +229,12 @@ session_date,symbol,score,grade,direction,charm_pct,vanna_pct,front_charm_share,
 2026-12-17,IWM,35.4,D,mixed,3.1,67.7,0,1,2026-12-18,False,False,True,False,False,264.92,0.0071089,0.0118202,0.091048,0.0071089
 2026-12-18,IWM,40.5,C,mixed,5.9,75,0.944,18,2027-01-15,False,False,True,False,False,266.81,0.00291916,0.00149807,0.0865367,
 2026-12-21,IWM,35.2,D,mixed,5.7,64.8,0.941,17,2027-01-15,False,True,True,False,False,267.59,-0.00753984,-0.00378157,0.0845628,
-2026-12-22,IWM,36.1,D,mixed,15.6,56.6,0.948,16,2027-01-15,False,True,False,False,False,265.58,0.00447075,,,
+2026-12-22,IWM,36.1,D,mixed,15.6,56.6,0.948,16,2027-01-15,False,True,False,False,False,265.58,0.00447075,-0.0118555,0.131672,
 2026-12-23,IWM,17.2,F,mixed,4.1,30.3,0.919,15,2027-01-15,False,True,False,False,False,266.77,0.00486128,,,
 2026-12-24,IWM,22.1,D,mixed,18.9,25.4,0.929,14,2027-01-15,False,True,False,False,False,268.07,-0.00321327,,,
 2026-12-28,IWM,26.2,D,mixed,28.7,23.8,0.935,13,2027-01-15,False,True,False,False,False,267.21,-0.00236048,,,
-2026-12-29,IWM,34.4,D,mixed,45.1,23.8,0.933,12,2027-01-15,False,False,False,False,False,266.58,,,,
+2026-12-29,IWM,34.4,D,mixed,45.1,23.8,0.933,12,2027-01-15,False,False,False,False,False,266.58,-0.0156138,,,
+2026-12-30,IWM,9,F,mixed,4.1,13.9,0.857,11,2027-01-15,False,False,False,False,False,262.45,,,,
 2026-11-05,SMH,3.1,F,dealer buying,3.1,,0.881,11,2026-11-20,False,False,False,False,False,447.73,0.035608,0.113872,0.469136,-0.112576
 2026-11-09,SMH,53.1,C,dealer buying,53.1,,0.93,9,2026-11-20,False,False,False,False,False,487.41,-0.00778551,-0.0537572,0.587276,-0.197491
 2026-11-10,SMH,59.4,C,dealer buying,59.4,,0.935,8,2026-11-20,False,False,False,False,False,483.63,0.047112,-0.0498763,0.589154,-0.189706
@@ -256,8 +260,9 @@ session_date,symbol,score,grade,direction,charm_pct,vanna_pct,front_charm_share,
 2026-12-17,SMH,28.8,D,mixed,28.8,,0,1,2026-12-18,False,False,False,False,False,468.28,0.00496332,-0.0428233,0.394142,0.00496332
 2026-12-18,SMH,50.6,C,mixed,31.8,69.4,0.95,18,2027-01-15,False,False,True,False,False,470.61,-0.00999432,-0.0406131,0.399202,
 2026-12-21,SMH,73.5,B,mixed,64.5,82.5,0.967,17,2027-01-15,False,True,True,False,True,465.93,-0.0485487,-0.0481433,0.404964,
-2026-12-22,SMH,63,B,mixed,50,76.1,0.962,16,2027-01-15,False,True,True,False,False,443.85,0.0174873,,,
+2026-12-22,SMH,63,B,mixed,50,76.1,0.962,16,2027-01-15,False,True,True,False,False,443.85,0.0174873,-0.0152332,0.239152,
 2026-12-23,SMH,41.8,C,mixed,14.8,68.8,0.929,15,2027-01-15,False,True,True,False,False,451.68,-0.00673089,,,
 2026-12-24,SMH,41.7,C,mixed,31.5,51.9,0.935,14,2027-01-15,False,True,False,False,False,448.65,0.00717358,,,
 2026-12-28,SMH,50,C,mixed,50,50,0.951,13,2027-01-15,False,True,False,False,False,451.88,-0.0175245,,,
-2026-12-29,SMH,55.4,C,mixed,69.8,41.1,0.965,12,2027-01-15,False,False,False,False,True,444.03,,,,
+2026-12-29,SMH,55.4,C,mixed,69.8,41.1,0.965,12,2027-01-15,False,False,False,False,True,444.03,-0.0156386,,,
+2026-12-30,SMH,18.9,F,mixed,5.1,32.8,0.874,11,2027-01-15,False,False,False,False,False,437.14,,,,
