@@ -204,9 +204,13 @@ def text(c, banner="", extra=()):
         L += ["", "MARKET"] + _text_rows(c["market"])
     for s, rs in c["symbols"]:
         L += [rule, s] + _text_rows(rs)
+    for sec in extra:
+        if isinstance(sec, dict):                       # a full section, laid out like a symbol
+            L += [rule, sec["title"].upper()] + textwrap.wrap(sec["warn"], WIDTH) + _text_rows(sec["rows"])
+            L += [w for n in sec["notes"] for w in textwrap.wrap(n, WIDTH)]
     L += [rule] + textwrap.wrap(c["foot"], WIDTH)
     for block in extra:
-        if block:
+        if block and not isinstance(block, dict):
             L += [rule] + [w for line in block.splitlines()
                            for w in (textwrap.wrap(line.strip(), WIDTH) or [""])]
     return "\n".join(L)
@@ -226,9 +230,11 @@ def _html_rows(rs):
             v = f"<b>{v}</b>"
         elif label == "Gamma" or label == "Error":
             v = f"<b style='color:{GREEN if tone == 'pos' else RED}'>{v}</b>"
+        elif tone == "here":                            # the zone we are in
+            v = f"<b>{v}</b>"
         out.append(f"<tr><td width=104 valign=top style='color:{GREY}'>{e(label)}</td><td>{v}"
                    + (f"{'&nbsp; ' if len(value) + len(small) <= 26 else '<br>'}"
-                      f"<span style='font-size:13px;color:{GREY}'>{e(small)}</span>" if small else "")
+                      f"<span style='font-size:13px;color:{GREY}'>{e(small).replace('&lt;-', '&larr;')}</span>" if small else "")
                    + "</td></tr>")
     return "<table width='100%' cellpadding=4 cellspacing=0>" + "".join(out) + "</table>"
 
@@ -250,8 +256,12 @@ def to_html(c, banner="", extra=()):
         H.append(f"{SEC}{_heading('Market')}{_html_rows(c['market'])}</div>")
     for s, rs in c["symbols"]:
         H.append(f"{SEC}{_heading(s)}{_html_rows(rs)}</div>")
+    for sec in extra:
+        if isinstance(sec, dict):
+            H.append(f"{SEC}{_heading(sec['title'])}{alert(e(sec['warn'])) if sec['warn'] else ''}{_html_rows(sec['rows'])}"
+                     + "".join(f"{P}{e(n)}</p>" for n in sec["notes"]) + "</div>")
     H.append(f"{SEC}{P}{e(c['foot'])}</p>")
     for block in extra:
-        if block:
+        if block and not isinstance(block, dict):
             H.append("".join(f"{P}{e(x.strip())}</p>" for x in block.splitlines() if x.strip()))
     return "\n".join(H + ["</div></div>"])

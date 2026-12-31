@@ -73,6 +73,44 @@ def test_price_levels_run_highest_to_lowest():
         assert values == sorted(values, reverse=True)
 
 
+def cap(score=0.0, dd=6.23, **kw):
+    return {**{"score": score, "change_5d": 0.0, "max_10d": 13.6, "spx_close": 7331.44, "dd_from_6m_high_pct": dd,
+               "markers_only_score": 14.5, "depth_factor": 0.0, "major_dd_pct": 15.0, "at_10d_low": False,
+               "top_markers": [{"label": "3-day VIX jump", "percentile": 88}, {"label": "90% down-volume day", "percentile": 72},
+                               {"label": "wide daily range", "percentile": 63}]}, **kw}
+
+
+def test_capitulation_says_which_zone_we_are_in():
+    import capitulation_score as cs
+    import morning_brief as mb
+    assert [z[0] for z in mb.CAP_ZONES] == [z[0] for z in cs.ZONES]
+    for score, name, away in ((0, "NORMAL", 30), (29.9, "NORMAL", 1), (30, "WATCH", 20), (59.6, "ELEVATED", 1),
+                              (60, "APPROACHING MAJOR", 10), (70, "MAJOR ZONE", 10), (80, "PEAK", None), (100, "PEAK", None)):
+        rows = mb.capitulation_section(cap(score))["rows"]
+        assert rows[0][:2] == ("Zone now", name)
+        assert [r[1].upper() for r in rows if "you are here" in r[2]] == [name]
+        assert (f"{away} points below" in rows[1][2]) if away else rows[1][2] == ""
+        assert name.split()[0] in cs.zone(score)         # same zone as the score file's own name
+    ladder = [r[0] for r in rows[2:8]]
+    assert ladder == ["80+", "70-80", "60-70", "50-60", "30-50", "0-30"]
+
+
+def test_capitulation_section_in_both_versions():
+    import morning_brief as mb
+    c = email()
+    for warn in ("", "Data is only through 2026-12-28."):
+        sec = mb.capitulation_section(cap(), warn)
+        t, h = me.text(c, "", ["", sec]), me.to_html(c, "", ["", sec])
+        assert max(map(len, t.splitlines())) <= me.WIDTH
+        assert "Zone now    NORMAL" in t and "0-30        Normal  <- you are here" in t and "Starts at   SPX 7,193" in t
+        assert all(len(r[0]) < me.LABEL for r in sec["rows"])
+        assert "<b>NORMAL</b>" in h and h.count("you are here") == 1 and "&larr; you are here" in h
+        assert "72nd percentile" in h and "63rd percentile" in h and "WARNING" not in t
+        assert (warn in h) and h.count("<div") == h.count("</div")
+        assert h.index("Capitulation") < h.index(c["foot"][:20])
+    assert "Full weight" in me.text(c, "", [mb.capitulation_section(cap(20, 10.0, depth_factor=0.29))])
+
+
 def test_market_flow_names_only_the_graded_indexes():
     assert me.flow_members({"symbols": ["SPX", "QQQ", "IWM"]}) == "SPX, QQQ and IWM together"
     assert me.flow_members({"symbols": ["QQQ", "IWM"]}) == "QQQ and IWM only; SPX not graded"

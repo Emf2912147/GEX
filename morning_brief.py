@@ -543,9 +543,42 @@ def render(o):
     return "\n".join(L)
 
 
+CAP_ZONES = [(80, "80+", "Peak"), (70, "70-80", "Major zone"), (60, "60-70", "Approaching major"),
+             (50, "50-60", "Elevated"), (30, "30-50", "Watch"), (0, "0-30", "Normal")]
+
+
+def capitulation_section(j, warn=""):
+    """Rows for the email's Capitulation section: the zone we are in first, then every zone
+    from highest to lowest with the current one marked. `j` is history/capitulation_score.json."""
+    from morning_email import ordinal
+    s, ch = j["score"], j.get("change_5d") or 0.0
+    here = next(k for k, (lo, _, _) in enumerate(CAP_ZONES) if s >= lo)
+    shown = int(s)                                      # 59.6 is still Elevated: never show it as 60
+    above = CAP_ZONES[here - 1] if here else None
+    rows = [("Zone now", CAP_ZONES[here][2].upper(), f"zone {len(CAP_ZONES) - here} of {len(CAP_ZONES)}, where {len(CAP_ZONES)} is the peak", "here"),
+            ("Score", f"{shown} of 100", f"{above[0] - shown} points below the next zone, {above[2]}" if above else "", "")]
+    rows += [(rng, name, "<- you are here" if k == here else "", "here" if k == here else "")
+             for k, (_, rng, name) in enumerate(CAP_ZONES)]
+    rows.append(("Recent", f"highest {j['max_10d']:.0f} in 10 days", "no change in 5 days" if abs(ch) < 0.5 else f"{ch:+.0f} in 5 days", ""))
+    dd, full = j["dd_from_6m_high_pct"], j.get("major_dd_pct", 15)
+    high = j["spx_close"] / (1 - dd / 100)
+    rows.append(("SPX", f"{j['spx_close']:,.0f}", f"{dd:.1f}% below its 6-month high; "
+                 + ("at a 10-day low" if j["at_10d_low"] else "not at a 10-day low"), ""))
+    if dd < 8:
+        rows.append(("Starts at", f"SPX {high * 0.92:,.0f}", "8% below that high; the score stays at 0 above it", ""))
+    elif dd < full:
+        rows.append(("Full weight", f"SPX {high * (1 - full / 100):,.0f}", f"{full:.0f}% below that high; the signs count {j.get('depth_factor', 0):.0%} now", ""))
+    for k, t in enumerate(j["top_markers"]):
+        rows.append(("Top signs" if k == 0 else "", t["label"],
+                     f"{ordinal(t['percentile'])} percentile" if t["percentile"] is not None else "no reading", ""))
+    return {"title": "Capitulation", "warn": warn, "rows": rows, "notes": [
+        f"The signs alone would score {j['markers_only_score']:.0f}. They count only once SPX is more than 8% below its 6-month high, and in full at {full:.0f}%.",
+        "Built to spot major lows (15%+ declines). A zone is not the exact day."]}
+
+
 def capitulation_block():
     """Daily capitulation score from history/capitulation_score.json (written by
-    capitulation_score.py at the 7:00 AM capture). Returns (banner, block); banner is
+    capitulation_score.py at the 7:00 AM capture). Returns (banner, section); banner is
     non-empty at 60+ or when the score jumped 15+ points in 5 days into the 50s.
     Missing/broken file = ("", "")."""
     try:
@@ -560,18 +593,7 @@ def capitulation_block():
         today = datetime.now(ZoneInfo("America/New_York")).date()
         gap = int(_np.busday_count(j["as_of"], today.isoformat()))
         stale = f"  [STALE: data through {j['as_of']}]" if gap >= 2 else ""
-        top = "; ".join(f"{t['label']} ({t['percentile']}th pct)" for t in j["top_markers"])
-        low = "at a 10-day low" if j["at_10d_low"] else "not at a 10-day low"
-        age = f"decline {j['decline_age_sessions']} sessions old" if j["decline_age_sessions"] else "no 5%+ decline under way"
-        block = "\n".join(x for x in [
-            f"CAPITULATION SCORE  {s:.0f}/100  {z}  (5-day change {ch:+.0f}; 10-day high {j['max_10d']:.0f}){stale}",
-            f"  SPX {j['spx_close']:,.0f} is {j['dd_from_6m_high_pct']:.1f}% below its 6-month high; {age}; {low}.",
-            f"  Strongest markers: {top}.",
-            (f"  Markers alone {j['markers_only_score']:.0f}; depth gate x{j['depth_factor']:.2f} "
-             f"(0 at 8% below the 6-month high, full at {j.get('major_dd_pct', 15):.0f}%+)." if "depth_factor" in j else ""),
-            "  Zones: <30 normal | 30-50 watch | 50-60 elevated | 60-70 APPROACHING MAJOR | 70-80 MAJOR ZONE | 80+ PEAK.",
-            "  Tuned to MAJOR lows (15%+ declines), recent ones weighted most (3-year half-life). A zone is not the exact day.",
-        ] if x)
+        block = capitulation_section(j, f"Data is only through {j['as_of']}." if gap >= 2 else "")
         note = {
             "APPROACHING MAJOR CAPITULATION": "At 60-70 a major low has been within 5 sessions about 1 day in 2 (2010-2026).",
             "MAJOR CAPITULATION ZONE": "At 70-80 a major low has been within 5 sessions about 1 day in 2; median further fall about 6%, worst -18% (2010-2026).",
