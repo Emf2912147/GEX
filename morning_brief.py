@@ -576,13 +576,18 @@ def capitulation_section(j, warn=""):
         "Built to spot major lows (15%+ declines). A zone is not the exact day."]}
 
 
+def capitulation_is_old(as_of, today):
+    """True when the score misses the last completed session (market holidays do not count)."""
+    import market_calendar as mc
+    return as_of < mc.prev_trading_day(today).isoformat()
+
+
 def capitulation_block():
     """Daily capitulation score from history/capitulation_score.json (written by
     capitulation_score.py at the 7:00 AM capture). Returns (banner, section); banner is
     non-empty at 60+ or when the score jumped 15+ points in 5 days into the 50s.
     Missing/broken file = ("", "")."""
     try:
-        import numpy as _np
         from datetime import datetime
         from zoneinfo import ZoneInfo
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history", "capitulation_score.json")
@@ -591,9 +596,9 @@ def capitulation_block():
         j = json.load(open(path, encoding="utf-8"))
         s, z, ch = j["score"], j["zone"], j.get("change_5d") or 0.0
         today = datetime.now(ZoneInfo("America/New_York")).date()
-        gap = int(_np.busday_count(j["as_of"], today.isoformat()))
-        stale = f"  [STALE: data through {j['as_of']}]" if gap >= 2 else ""
-        block = capitulation_section(j, f"Data is only through {j['as_of']}." if gap >= 2 else "")
+        old = capitulation_is_old(j["as_of"], today)
+        stale = f"  [STALE: data through {j['as_of']}]" if old else ""
+        block = capitulation_section(j, f"Data is only through {j['as_of']}." if old else "")
         note = {
             "APPROACHING MAJOR CAPITULATION": "At 60-70 a major low has been within 5 sessions about 1 day in 2 (2010-2026).",
             "MAJOR CAPITULATION ZONE": "At 70-80 a major low has been within 5 sessions about 1 day in 2; median further fall about 6%, worst -18% (2010-2026).",

@@ -111,6 +111,30 @@ def test_capitulation_section_in_both_versions():
     assert "Full weight" in me.text(c, "", [mb.capitulation_section(cap(20, 10.0, depth_factor=0.29))])
 
 
+def test_a_market_holiday_does_not_make_the_score_look_old():
+    import datetime as dt
+    import morning_brief as mb
+    for as_of, today, old in (("2026-12-24", "2026-12-28", False), ("2026-12-30", "2026-12-31", False), ("2026-12-29", "2026-12-31", True),
+                              ("2026-12-31", "2027-01-01", False), ("2026-12-31", "2027-01-04", False), ("2026-12-30", "2027-01-04", True),
+                              ("2027-01-08", "2027-01-09", False), ("2027-01-15", "2027-01-19", False)):
+        assert mb.capitulation_is_old(as_of, dt.date.fromisoformat(today)) is old, (as_of, today)
+
+
+def test_capitulation_block_reads_the_score_file(tmp_path, monkeypatch):
+    import json
+    import morning_brief as mb
+    (tmp_path / "history").mkdir()
+    monkeypatch.setattr(mb, "__file__", str(tmp_path / "morning_brief.py"))
+    assert mb.capitulation_block() == ("", "")
+    put = lambda **kw: (tmp_path / "history" / "capitulation_score.json").write_text(json.dumps({**cap(**kw), "zone": "X"}))
+    put(as_of="2020-01-02")
+    banner, sec = mb.capitulation_block()
+    assert banner == "" and sec["rows"][0][1] == "NORMAL" and "2020-01-02" in sec["warn"]
+    put(score=72, dd=16.0, as_of="2099-01-02")
+    banner, sec = mb.capitulation_block()
+    assert "72/100" in banner and sec["rows"][0][1] == "MAJOR ZONE" and sec["warn"] == ""
+
+
 def test_market_flow_names_only_the_graded_indexes():
     assert me.flow_members({"symbols": ["SPX", "QQQ", "IWM"]}) == "SPX, QQQ and IWM together"
     assert me.flow_members({"symbols": ["QQQ", "IWM"]}) == "QQQ and IWM only; SPX not graded"
