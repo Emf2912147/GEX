@@ -583,6 +583,33 @@ def render(o):
     return "\n".join(L)
 
 
+def top_section(spx, path=None):
+    """"SPX from the top": the record close, the level 10% below it, and how far away it is.
+
+    Its own item at Eugenio's request (2027-01-01). The top is the highest close on file
+    (daily history since 2006), so it stays put until SPX closes higher. `spx` is the
+    email's own SPX block. No history or no price = no section."""
+    from morning_email import day
+    try:
+        h = pd.read_csv(path or os.path.join(HIST, "capdata", "SPX.csv"), usecols=["date", "close"]).dropna()
+        h = h[pd.to_datetime(h["date"]).dt.dayofweek < 5]
+        k = h["close"].idxmax()
+        top, when = float(h["close"][k]), str(h["date"][k])
+        last, at = float(spx["last"]), str(spx["last_at"])[:10]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+    if last > top:
+        top, when = last, at
+    ten = top * 0.9
+    gap = abs(last - ten)
+    return {"title": "SPX from the top", "warn": "", "notes": [], "rows": [
+        ("Top", f"{top:,.2f}", f"highest close, {day(when)}, {when[:4]}", ""),
+        ("10% level", f"{ten:,.2f}", "10% below the top", "here"),
+        ("SPX", f"{last:,.2f}", f"{day(at)}; {(1 - last / top) * 100:.1f}% below the top" if last < top else f"{day(at)}; at the top", ""),
+        ("Distance", f"{gap:,.0f} points", f"a {gap / last * 100:.1f}% drop reaches the 10% level" if last > ten
+         else f"SPX is {gap / ten * 100:.1f}% below the 10% level", "")]}
+
+
 CAP_ZONES = [(80, "80+", "Peak"), (70, "70-80", "Major zone"), (60, "60-70", "Approaching major"),
              (50, "50-60", "Elevated"), (30, "30-50", "Watch"), (0, "0-30", "Normal")]
 
@@ -604,15 +631,13 @@ def capitulation_section(j, warn=""):
     high = j["spx_close"] / (1 - dd / 100)
     rows.append(("SPX", f"{j['spx_close']:,.0f}", f"{dd:.1f}% below its 6-month high; "
                  + ("at a 10-day low" if j["at_10d_low"] else "not at a 10-day low"), ""))
-    if dd < 8:
-        rows.append(("Starts at", f"SPX {high * 0.92:,.0f}", "8% below that high; the score stays at 0 above it", ""))
-    elif dd < full:
-        rows.append(("Full weight", f"SPX {high * (1 - full / 100):,.0f}", f"{full:.0f}% below that high; the signs count {j.get('depth_factor', 0):.0%} now", ""))
     for k, t in enumerate(j["top_markers"]):
         rows.append(("Top signs" if k == 0 else "", t["label"],
                      f"{ordinal(t['percentile'])} percentile" if t["percentile"] is not None else "no reading", ""))
     return {"title": "Capitulation", "warn": warn, "rows": rows, "notes": [
-        f"The signs alone would score {j['markers_only_score']:.0f}. They count only once SPX is more than 8% below its 6-month high, and in full at {full:.0f}%.",
+        f"The signs alone would score {j['markers_only_score']:.0f}. They start to count once SPX is 8% below that high ({high * 0.92:,.0f}) "
+        f"and count in full at {full:.0f}% ({high * (1 - full / 100):,.0f})."
+        + (f" They count {j.get('depth_factor', 0):.0%} now." if 8 < dd < full else ""),
         "Built to spot major lows (15%+ declines). A zone is not the exact day."]}
 
 
@@ -691,7 +716,7 @@ if __name__ == "__main__":
         import morning_email as me                       # the layout (2026-12-25)
         o, closing = (o, True) if a.close else newest_version(o)
         _banner, _cap = capitulation_block() if not a.close else ("", "")
-        _extra = [watch_list_block(), _cap] if not a.close else []
+        _extra = [watch_list_block(), top_section(o["symbols"].get("SPX")), _cap] if not a.close else []
         c = me.content(o, closing, nasdaq_ratio(), o.get("vix"), closed_today())
         print(me.text(c, _banner, _extra))
         if a.email:

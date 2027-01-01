@@ -102,13 +102,38 @@ def test_capitulation_section_in_both_versions():
         sec = mb.capitulation_section(cap(), warn)
         t, h = me.text(c, "", ["", sec]), me.to_html(c, "", ["", sec])
         assert max(map(len, t.splitlines())) <= me.WIDTH
-        assert "Zone now    NORMAL" in t and "0-30        Normal  <- you are here" in t and "Starts at   SPX 7,193" in t
+        assert "Zone now    NORMAL" in t and "0-30        Normal  <- you are here" in t and "10% level" not in t
         assert all(len(r[0]) < me.LABEL for r in sec["rows"])
         assert "<b>NORMAL</b>" in h and h.count("you are here") == 1 and "&larr; you are here" in h
         assert "72nd percentile" in h and "63rd percentile" in h and "WARNING" not in t
         assert (warn in h) and h.count("<div") == h.count("</div")
         assert h.index("Capitulation") < h.index(c["foot"][:20])
-    assert "Full weight" in me.text(c, "", [mb.capitulation_section(cap(20, 10.0, depth_factor=0.29))])
+    sec = mb.capitulation_section(cap(20, 11.0, depth_factor=0.43))
+    assert "They count 43% now." in sec["notes"][0]
+
+
+def test_spx_from_the_top(tmp_path):
+    import morning_brief as mb
+    p = tmp_path / "SPX.csv"
+    p.write_text("date,open,high,low,close,volume\n2026-10-06,1,1,1,7818.93,0\n2026-10-10,1,1,1,9999,0\n2026-12-30,1,1,1,7331.44,0\n")
+    at = "2026-12-31T16:06:49-05:00"
+    rows = lambda last: {r[0]: r[1:3] for r in mb.top_section({"last": last, "last_at": at}, p)["rows"]}
+    r = rows(7265.61)
+    assert r["Top"] == ("7,818.93", "highest close, Tue Oct 6, 2026")       # the stray Saturday row does not count
+    assert r["10% level"][0] == "7,037.04" and r["SPX"] == ("7,265.61", "Thu Dec 31; 7.1% below the top")
+    assert r["Distance"] == ("229 points", "a 3.1% drop reaches the 10% level")
+    assert rows(6893.46)["Distance"] == ("144 points", "SPX is 2.0% below the 10% level")
+    assert rows(7900.0)["Top"] == ("7,900.00", "highest close, Thu Dec 31, 2026") and rows(7900.0)["SPX"][1].endswith("at the top")
+    assert mb.top_section(None, p) == "" and mb.top_section({"error": "x"}, p) == "" and mb.top_section({"last": 1, "last_at": at}, tmp_path / "no") == ""
+    sec = mb.top_section({"last": 7265.61, "last_at": at}, p)
+    t, h = me.text(email(), "", ["", sec]), me.to_html(email(), "", ["", sec])
+    assert max(map(len, t.splitlines())) <= me.WIDTH and "10% level   7,037.04" in t and "<b>7,037.04</b>" in h
+
+
+def test_the_zone_cannot_change_above_the_10_percent_level():
+    import capitulation_score as cs
+    top = 100 * (0.10 - cs.DEPTH_START) / (cs.DEPTH_FULL - cs.DEPTH_START)      # best possible score at 10% down
+    assert cs.zone(top) == "NORMAL" and cs.zone(100 * (0.102 - cs.DEPTH_START) / (cs.DEPTH_FULL - cs.DEPTH_START)) == "WATCH"
 
 
 def test_a_market_holiday_does_not_make_the_score_look_old():
