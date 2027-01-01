@@ -135,6 +135,41 @@ def test_capitulation_block_reads_the_score_file(tmp_path, monkeypatch):
     assert "72/100" in banner and sec["rows"][0][1] == "MAJOR ZONE" and sec["warn"] == ""
 
 
+def test_price_comes_from_the_capture_just_after_the_close():
+    import pandas as pd
+    import morning_brief as mb
+    def newest(*stamps):
+        s = pd.DataFrame({"symbol": "QQQ", "t": pd.to_datetime(list(stamps)).tz_localize("America/New_York"), "spot": range(len(stamps))})
+        r = mb.newest_price(s, "QQQ")
+        return None if r is None else r["t"].strftime("%H:%M")
+    assert newest("2026-12-31 15:51", "2026-12-31 16:06") == "16:06"
+    assert newest("2026-12-31 15:51", "2026-12-31 18:20") == "15:51"       # after-hours prices do not count
+    assert newest("2026-12-24 12:51", "2026-12-24 13:06") == "13:06"       # early close
+    assert newest("2026-12-24 12:51", "2026-12-24 14:06") == "12:51"
+    assert mb.newest_price(pd.DataFrame({"symbol": [], "t": pd.to_datetime([]), "spot": []}), "QQQ") is None
+
+
+def test_without_a_fresh_capture_the_email_uses_closing_data():
+    import datetime as dt
+    import morning_brief as mb
+    fri, sat, mon = dt.date(2027, 1, 1), dt.date(2027, 1, 2), dt.date(2027, 1, 4)
+    assert mb.closed_today(mon) == "" and mb.closed_today(dt.date(2026, 12, 31)) == ""
+    assert mb.closed_today(fri) == mb.closed_today(sat) == "The market is closed today. Settled walls and grades return Mon Jan 4."
+    old, good = {"stale": True, "vix": {"vix": 17.6}, "n": "book"}, lambda: {"stale": False, "n": "close"}
+    for d, late in ((fri, False), (sat, False), (mon, True)):
+        o, closing = mb.newest_version(old, good, d)
+        assert closing and o["n"] == "close" and o["vix"]["vix"] == 17.6 and o["capture_late"] is late
+    assert mb.newest_version(old, lambda: {"stale": True}, mon) == (old, False)     # nothing newer: keep the WARNING
+    fresh = {"stale": False}
+    assert mb.newest_version(fresh, good, mon) == (fresh, False)
+
+
+def test_a_late_capture_is_flagged():
+    o = {"symbols": {"AAA": symbol()}, "stale": False, "prev_session": "2026-12-31", "flow_market": None}
+    assert "WARNING" not in me.text(me.content(o, True, closed="The market is closed today."))
+    assert "WARNING" in me.text(me.content({**o, "capture_late": True}, True))      # the task puts it in the subject
+
+
 def test_market_flow_names_only_the_graded_indexes():
     assert me.flow_members({"symbols": ["SPX", "QQQ", "IWM"]}) == "SPX, QQQ and IWM together"
     assert me.flow_members({"symbols": ["QQQ", "IWM"]}) == "QQQ and IWM only; SPX not graded"

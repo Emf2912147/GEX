@@ -151,14 +151,14 @@ def flow_members(m):
     return names + (f" only; {' and '.join(missing)} not graded" if missing else " together")
 
 
-def content(o, close, ratio=None, vix=None):
+def content(o, close, ratio=None, vix=None, closed=""):
     """Everything the email says, before layout."""
     ok = {s: r for s, r in o["symbols"].items() if "error" not in r}
     at = max((r["last_at"] for r in ok.values() if r.get("last_at")), default=None)
     stamp = f"{day(at)}, {clock(at)} ET" if at else "n/a"
     if close:
         intro = [f"Closing captures: {stamp}.",
-                 "Near-term walls. The 7:30 email adds the settled walls and grades."]
+                 "Near-term walls. " + (closed or "No settled walls or grades in this version.")]
     else:
         intro = [f"Prices: {stamp}.", f"Walls, gamma and flows: settled book of {day(o['book_session'])}."]
     warn = ""
@@ -166,6 +166,9 @@ def content(o, close, ratio=None, vix=None):
         warn = (f"WARNING: newest capture is {day(o['last_capture_day'])}, expected {day(o['prev_session'])}."
                 if close else f"WARNING: newest settled book is {day(o['book_session'])}, expected "
                               f"{day(o['prev_session'])}. Levels may be a session old.")
+    if o.get("capture_late"):
+        warn = (f"WARNING: this morning's 7:00 capture is late or failed. These are the "
+                f"{day(o['prev_session'])} closing levels.")
     m, market = o.get("flow_market"), []
     if m and "error" not in m:
         market = [("Flows", f"{m['score']:.0f}/100", f"grade {m['grade']} ({m['label']}), {m['direction']}; "

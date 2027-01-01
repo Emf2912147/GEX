@@ -254,9 +254,7 @@ def build():
             out["symbols"][sym] = {"error": "not in latest.json"}
             continue
         r = {}
-        st = state[(state["symbol"] == sym) & (state["t"].dt.hour <= 16)]
-        st = st[~((st["t"].dt.hour == 16) & (st["t"].dt.minute > 0))]
-        last = st.sort_values("t").iloc[-1] if len(st) else None
+        last = newest_price(state, sym)
         spot = float(last["spot"]) if last is not None else float(d["spot"])
         r["last"] = spot
         r["last_at"] = last["t"].isoformat() if last is not None else None
@@ -391,6 +389,49 @@ def gamma_iv_div_lines(r, sym=None):
     return L
 
 
+def newest_price(state, sym):
+    """The newest capture up to 30 minutes after that day's close, or None.
+
+    The capture just after the close counts: it was nearer the official close than the
+    last one before it on 328 of 455 symbol-days (Oct-Dec 2026), and SPX matches it."""
+    import market_calendar as mc
+    s = state[state["symbol"] == sym].sort_values("t")
+    for _, r in s.iloc[::-1].iterrows():
+        t = r["t"]
+        end = dt.datetime.combine(t.date(), mc.session_close(t.date())) + dt.timedelta(minutes=30)
+        if t.replace(tzinfo=None) <= end:
+            return r
+    return None
+
+
+def closed_today(today=None):
+    """"" on a trading day, else the line that says when settled levels return."""
+    import market_calendar as mc
+    from morning_email import day
+    today = today or pd.Timestamp.now(tz=ET).date()
+    if mc.is_trading_day(today):
+        return ""
+    nxt = today + dt.timedelta(days=1)
+    while not mc.is_trading_day(nxt):
+        nxt += dt.timedelta(days=1)
+    return f"The market is closed today. Settled walls and grades return {day(nxt)}."
+
+
+def newest_version(o, closing=None, today=None):
+    """(data, closing layout?) for the one morning email (7:30, Eugenio 2027-01-01).
+
+    Settled open interest is captured at 7:00 on trading mornings only. Without this
+    morning's capture the settled book is a session old and still holds options that have
+    expired, so the closing captures are used: routine on a Saturday or a holiday, with a
+    WARNING on a trading day because the capture is late or failed."""
+    if not o["stale"]:
+        return o, False
+    c = (closing or build_close)()
+    if c["stale"]:
+        return o, False                                 # nothing newer: keep the WARNING
+    return {**c, "vix": o.get("vix"), "capture_late": not closed_today(today)}, True
+
+
 def closing_book(state, sym, last):
     """Flip, walls and gamma left standing after the close of `last`'s session.
 
@@ -435,11 +476,10 @@ def build_close():
     out = {"mode": "close", "prev_session": str(prev), "symbols": {}}
     last_days = []
     for sym in SYMBOLS:
-        s = state[(state["symbol"] == sym) & (state["t"].dt.hour <= 15)].sort_values("t")
-        if s.empty:
+        last = newest_price(state, sym)
+        if last is None:
             out["symbols"][sym] = {"error": "no intraday captures"}
             continue
-        last = s.iloc[-1]
         last_days.append(last["t"].date())
         spot = float(last["spot"])
         book = closing_book(state, sym, last)
@@ -649,9 +689,10 @@ if __name__ == "__main__":
         print(json.dumps(o, indent=1, default=str))
     else:
         import morning_email as me                       # the layout (2026-12-25)
+        o, closing = (o, True) if a.close else newest_version(o)
         _banner, _cap = capitulation_block() if not a.close else ("", "")
         _extra = [watch_list_block(), _cap] if not a.close else []
-        c = me.content(o, a.close, nasdaq_ratio(), o.get("vix"))
+        c = me.content(o, closing, nasdaq_ratio(), o.get("vix"), closed_today())
         print(me.text(c, _banner, _extra))
         if a.email:
             print("===HTML===")
